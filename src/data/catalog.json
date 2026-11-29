@@ -661,12 +661,14 @@
       "description": "Drag an arc dial and the number rolls with it",
       "useCase": "Volume, budget or rating control",
       "tags": [
+        "new",
         "featured"
       ],
       "dependencies": [
         "motion",
         "react"
-      ]
+      ],
+      "added": "2026-11-29"
     },
     {
       "slug": "weight-wave",
