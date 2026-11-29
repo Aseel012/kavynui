@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { prefersReducedMotion } from './reduced-motion'
 
 /** @param {{ children?: any, lines?: any, color?: any }} props */
 export default function TopoLines({ children = undefined, lines = 14, color = undefined }) {
@@ -8,8 +9,9 @@ export default function TopoLines({ children = undefined, lines = 14, color = un
   useEffect(() => {
     const c = ref.current, ctx = c.getContext('2d')
     let raf, w, h
+    const still = prefersReducedMotion()
     const size = () => { const d = devicePixelRatio || 1; w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0) }
-    size(); const ro = new ResizeObserver(size); ro.observe(c)
+    size(); const ro = new ResizeObserver(() => { size(); if (still && !raf) raf = requestAnimationFrame(draw) }); ro.observe(c)
     const draw = (t) => {
       t /= 1000; ctx.clearRect(0, 0, w, h)
       for (let k = 0; k < lines; k++) {
@@ -24,7 +26,7 @@ export default function TopoLines({ children = undefined, lines = 14, color = un
         ctx.strokeStyle = k % 5 === 4 ? 'rgba(255,106,43,.45)' : `rgba(${ink},${0.06 + (k % 3) * 0.03})`
         ctx.lineWidth = k % 5 === 4 ? 1.2 : 1; ctx.stroke()
       }
-      raf = requestAnimationFrame(draw)
+      raf = still ? 0 : requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
     return () => { cancelAnimationFrame(raf); ro.disconnect() }

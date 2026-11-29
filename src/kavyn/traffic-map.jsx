@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { worldDots, project, COLS, ROWS } from './world-dots'
+import { prefersReducedMotion } from './reduced-motion'
 
 const HUBS = [
   { id: 'BOM', lat: 19.07, lon: 72.87 }, { id: 'FRA', lat: 50.11, lon: 8.68 }, { id: 'IAD', lat: 38.95, lon: -77.45 },
@@ -19,13 +20,14 @@ export default function TrafficMap({ hubs = HUBS, arcs = 7, color = '255,106,43'
     if (!ctx || !hubs?.length) return
     const dots = worldDots()
     let w = 0, h = 0, raf, last = performance.now()
+    const still = prefersReducedMotion()
     const size = () => {
       const d = Math.min(window.devicePixelRatio || 1, 2)
       w = c.clientWidth; h = c.clientHeight
       c.width = Math.max(1, w * d); c.height = Math.max(1, h * d); ctx.setTransform(d, 0, 0, d, 0, 0)
     }
     size()
-    const ro = new ResizeObserver(size); ro.observe(c)
+    const ro = new ResizeObserver(() => { size(); if (still && !raf) raf = requestAnimationFrame(draw) }); ro.observe(c)
     const pick = () => {
       const a = hubs[(Math.random() * hubs.length) | 0]
       let b = a
@@ -77,7 +79,7 @@ export default function TrafficMap({ hubs = HUBS, arcs = 7, color = '255,106,43'
         ctx.fillStyle = `rgba(${color},0.25)`; ctx.beginPath(); ctx.arc(x, y, 4, 0, 6.283); ctx.fill()
         ctx.fillStyle = `rgb(${color})`; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 6.283); ctx.fill()
       }
-      raf = requestAnimationFrame(draw)
+      raf = still ? 0 : requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
     return () => { cancelAnimationFrame(raf); ro.disconnect() }

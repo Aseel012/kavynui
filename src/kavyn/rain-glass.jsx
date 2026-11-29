@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { prefersReducedMotion } from './reduced-motion'
 
 /** @param {{ children?: any, drops?: any }} props */
 export default function RainGlass({ children = undefined, drops = 70 }) {
@@ -8,8 +9,9 @@ export default function RainGlass({ children = undefined, drops = 70 }) {
   useEffect(() => {
     const c = ref.current, ctx = c.getContext('2d')
     let raf, w, h, last = performance.now()
+    const still = prefersReducedMotion()
     const size = () => { const d = devicePixelRatio || 1; w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0) }
-    size(); const ro = new ResizeObserver(size); ro.observe(c)
+    size(); const ro = new ResizeObserver(() => { size(); if (still && !raf) raf = requestAnimationFrame(draw) }); ro.observe(c)
     const mk = (y) => ({ x: Math.random() * w, y: y ?? Math.random() * h, r: 1 + Math.random() * 3, vy: 0, run: false, trail: [] })
     const D = Array.from({ length: drops }, () => mk())
     const draw = (now) => {
@@ -24,7 +26,7 @@ export default function RainGlass({ children = undefined, drops = 70 }) {
         g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(160,180,200,.12)')
         ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r * 0.85, d.r, 0, 0, 6.283); ctx.fillStyle = g; ctx.fill()
       }
-      raf = requestAnimationFrame(draw)
+      raf = still ? 0 : requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
     return () => { cancelAnimationFrame(raf); ro.disconnect() }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from './reduced-motion'
 
 const TAGS = ['React', 'Tailwind', 'Motion', 'Vite', 'Postgres', 'Redis', 'Go', 'Rust', 'Figma', 'Stripe', 'Docker', 'Kafka', 'Bun', 'tRPC']
 
@@ -14,7 +15,7 @@ export default function BadgeRain({ tags = TAGS, height = 260 }) {
       const el = refs.current[i]; const w = el.offsetWidth, h = el.offsetHeight
       return { el, w, h, x: Math.random() * (W - w), y: -40 - i * 55 - Math.random() * 40, vy: 0, vx: (Math.random() - 0.5) * 30, r: (Math.random() - 0.5) * 30, vr: 0, rest: false }
     })
-    let raf, last = performance.now()
+    let raf, last = performance.now(), sync = false
     const step = (now) => {
       const dt = Math.min((now - last) / 1000, 0.033); last = now
       for (const b of bodies) {
@@ -29,7 +30,13 @@ export default function BadgeRain({ tags = TAGS, height = 260 }) {
         }
         b.el.style.transform = `translate(${b.x}px, ${b.y}px) rotate(${b.r}deg)`
       }
-      if (bodies.some((b) => !b.rest)) raf = requestAnimationFrame(step)
+      if (!sync && bodies.some((b) => !b.rest)) raf = requestAnimationFrame(step)
+    }
+    if (prefersReducedMotion()) {
+      // No falling: run the physics to rest off-screen and show the final pile.
+      sync = true; last = 0
+      for (let i = 0; i < 900 && bodies.some((b) => !b.rest); i++) step((i + 1) * 16)
+      return
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)

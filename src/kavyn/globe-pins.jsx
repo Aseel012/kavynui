@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { prefersReducedMotion } from './reduced-motion'
 
 const PINS = [
   { lat: 12.97, lon: 77.59, label: 'Bengaluru' },
@@ -24,6 +25,7 @@ export default function GlobePins({ pins = PINS, size = 280, speed = 0.12 }) {
     }
     const pp = pins.map((p) => { const la = (p.lat * Math.PI) / 180, lo = (p.lon * Math.PI) / 180; return [Math.cos(la) * Math.cos(lo), Math.sin(la), Math.cos(la) * Math.sin(lo)] })
     let rot = 0, raf, last = performance.now(), dragging = false, px = 0
+    const still = prefersReducedMotion()
     const R = size * 0.42, cx = size / 2, cy = size / 2, tilt = 0.35
     const proj = ([x, y, z]) => {
       const X = x * Math.cos(rot) - z * Math.sin(rot), Z = x * Math.sin(rot) + z * Math.cos(rot)
@@ -44,11 +46,11 @@ export default function GlobePins({ pins = PINS, size = 280, speed = 0.12 }) {
         ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fillStyle = '#ff6a2b'; ctx.fill()
         ctx.fillStyle = lite ? `rgba(20,20,23,${0.4 + z * 0.6})` : `rgba(237,237,239,${z})`; ctx.font = '10px ui-monospace, monospace'; ctx.fillText(pins[i].label, x + 7, y + 3)
       })
-      raf = requestAnimationFrame(draw)
+      raf = still ? 0 : requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
     const down = (e) => { dragging = true; px = e.clientX; c.setPointerCapture(e.pointerId) }
-    const move = (e) => { if (dragging) { rot += (e.clientX - px) * 0.01; px = e.clientX } }
+    const move = (e) => { if (dragging) { rot += (e.clientX - px) * 0.01; px = e.clientX; if (still && !raf) raf = requestAnimationFrame(draw) } }
     const up = () => (dragging = false)
     c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('pointerup', up)
     return () => { cancelAnimationFrame(raf); c.removeEventListener('pointerdown', down); c.removeEventListener('pointermove', move); c.removeEventListener('pointerup', up) }

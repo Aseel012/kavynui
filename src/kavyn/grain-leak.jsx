@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { motion } from 'motion/react'
+import { prefersReducedMotion } from './reduced-motion'
 
 /** @param {{ children?: any }} props */
 export default function GrainLeak({ children = undefined }) {
@@ -10,13 +11,14 @@ export default function GrainLeak({ children = undefined }) {
     const c = ref.current, ctx = c.getContext('2d')
     c.width = 160; c.height = 160
     let raf, f = 0
+    const still = prefersReducedMotion()
     const draw = () => {
       if (f++ % 3 === 0) {
         const img = ctx.createImageData(160, 160)
         for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 22 }
         ctx.putImageData(img, 0, 0)
       }
-      raf = requestAnimationFrame(draw)
+      if (!still) raf = requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(raf)

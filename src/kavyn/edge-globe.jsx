@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { worldDots } from './world-dots'
+import { prefersReducedMotion } from './reduced-motion'
 
 const HUBS = [[19.07, 72.87], [50.11, 8.68], [38.95, -77.45], [1.35, 103.99], [-23.43, -46.47], [35.77, 140.39], [-33.94, 151.18], [25.25, 55.36]]
 const rad = Math.PI / 180
@@ -26,6 +27,7 @@ export default function EdgeGlobe({ size = 320, hubs = HUBS, speed = 0.18, color
     const H = hubs.map(([la, lo]) => vec(la, lo))
     const arcs = Array.from({ length: Math.min(5, H.length) }, (_, i) => ({ a: i % H.length, b: (i * 3 + 2) % H.length, t: -i * 0.3 }))
     let rot = -1.3, raf, last = performance.now(), drag = null
+    const still = prefersReducedMotion()
     const R = size * 0.44, cx = size / 2, cy = size / 2, tilt = -0.3
     const proj = ([x, y, z], lift = 1) => {
       const X = x * Math.cos(rot) + z * Math.sin(rot), Z = -x * Math.sin(rot) + z * Math.cos(rot)
@@ -69,11 +71,11 @@ export default function EdgeGlobe({ size = 320, hubs = HUBS, speed = 0.18, color
         ctx.beginPath(); ctx.arc(x, y, 2 + pulse * 9, 0, 6.283); ctx.stroke()
         ctx.fillStyle = `rgb(${color})`; ctx.beginPath(); ctx.arc(x, y, 2, 0, 6.283); ctx.fill()
       }
-      raf = requestAnimationFrame(draw)
+      raf = still ? 0 : requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
     const down = (e) => { drag = e.clientX; c.setPointerCapture?.(e.pointerId) }
-    const move = (e) => { if (drag !== null) { rot += (e.clientX - drag) * 0.008; drag = e.clientX } }
+    const move = (e) => { if (drag !== null) { rot += (e.clientX - drag) * 0.008; drag = e.clientX; if (still && !raf) raf = requestAnimationFrame(draw) } }
     const up = () => { drag = null }
     c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move)
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up)

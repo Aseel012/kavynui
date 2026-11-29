@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { prefersReducedMotion } from './reduced-motion'
 
 // Seeded random so the skyline is the same on every mount.
 const rng = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647)
@@ -36,6 +37,7 @@ export default function NightTransit({ children = undefined, speed = 1 }) {
     const ctx = c?.getContext('2d')
     if (!ctx) return
     let raf, w = 0, h = 0, last = performance.now(), t = 0, layers = []
+    const still = prefersReducedMotion()
     const build = () => {
       const d = Math.min(window.devicePixelRatio || 1, 2)
       w = c.clientWidth; h = c.clientHeight
@@ -48,7 +50,7 @@ export default function NightTransit({ children = undefined, speed = 1 }) {
       ].map((l) => ({ ...l, x: 0 }))
     }
     build()
-    const ro = new ResizeObserver(build); ro.observe(c)
+    const ro = new ResizeObserver(() => { build(); if (still && !raf) raf = requestAnimationFrame(draw) }); ro.observe(c)
     const trails = Array.from({ length: 26 }, () => ({ x: Math.random(), lane: Math.random(), len: 20 + Math.random() * 60, red: Math.random() < 0.5 }))
     const draw = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000) * speed; last = now; t += dt
@@ -89,7 +91,7 @@ export default function NightTransit({ children = undefined, speed = 1 }) {
       const sheen = ctx.createLinearGradient(0, 0, w, h)
       sheen.addColorStop(0, 'rgba(255,255,255,0)'); sheen.addColorStop(0.45, 'rgba(255,255,255,.035)'); sheen.addColorStop(0.5, 'rgba(255,255,255,0)')
       ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h)
-      raf = requestAnimationFrame(draw)
+      raf = still ? 0 : requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
     return () => { cancelAnimationFrame(raf); ro.disconnect() }

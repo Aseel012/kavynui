@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from './reduced-motion'
 
 const GLYPHS = '!<>-_\\/[]{}=+*^?#01'
 
@@ -10,6 +11,7 @@ export default function TextScramble({ text = 'Deploy to the edge', duration = 9
   const raf = useRef(0)
   const run = () => {
     cancelAnimationFrame(raf.current)
+    if (prefersReducedMotion()) { setOut(text); return }
     const start = performance.now()
     const tick = (now) => {
       const p = Math.min(1, (now - start) / Math.max(1, duration))
