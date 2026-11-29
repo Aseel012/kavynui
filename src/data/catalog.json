@@ -654,12 +654,12 @@
       ]
     },
     {
-      "slug": "odometer-figures",
-      "name": "Odometer Figures",
-      "export": "OdometerFigures",
+      "slug": "dial-counter",
+      "name": "Dial Counter",
+      "export": "DialCounter",
       "family": "type",
-      "description": "Digits roll with a mechanical overshoot",
-      "useCase": "Revenue dashboard",
+      "description": "Drag an arc dial and the number rolls with it",
+      "useCase": "Volume, budget or rating control",
       "tags": [
         "featured"
       ],

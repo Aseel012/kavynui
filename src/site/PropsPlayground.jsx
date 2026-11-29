@@ -17,6 +17,16 @@ const isColour = (p, value) => /colou?r|^from$|^to$|tint|ink/i.test(p.name) || /
 // Per-component control tweaks, keyed by slug then prop name: a short hint under the label, a unit,
 // a fixed list of options (renders a select instead of a text box) and a sensible min/max/max length.
 const TWEAKS = {
+  'dial-counter': {
+    defaultValue: { hint: 'Where the dial starts', min: -1000, max: 1000, step: 1 },
+    min: { hint: 'Lowest value the dial can reach', min: -1000, max: 1000, step: 1 },
+    max: { hint: 'Highest value the dial can reach', min: -1000, max: 100000, step: 1 },
+    step: { hint: 'How much one notch changes the value', min: 1, max: 100, step: 1 },
+    speed: { hint: 'Pixels you drag per notch (lower = faster)', unit: 'px', min: 1, max: 40, step: 1 },
+    label: { hint: 'Name read out by screen readers', max: 40 },
+    prefix: { hint: 'Before the number, like $', max: 4 },
+    suffix: { hint: 'After the number, like % or k', max: 4 },
+  },
   'interactive-area-chart': {
     defaultRange: { options: ['7D', '30D', '1Y'], hint: 'Which tab is selected first' },
     title: { hint: 'Small label above the number', max: 40 },
