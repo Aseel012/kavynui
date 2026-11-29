@@ -34,7 +34,7 @@
       "id": "cards",
       "name": "Cards & layout",
       "blurb": "Feature grids, bento tiles and surfaces",
-      "count": 10
+      "count": 9
     },
     {
       "id": "proof",
@@ -52,7 +52,7 @@
       "id": "data",
       "name": "Maps & data",
       "blurb": "Dashboards, maps and live metrics",
-      "count": 9
+      "count": 10
     },
     {
       "id": "loaders",
@@ -785,19 +785,6 @@
       ]
     },
     {
-      "slug": "masonry-drift",
-      "name": "Masonry Drift",
-      "export": "MasonryDrift",
-      "family": "cards",
-      "description": "Columns drift at different speeds",
-      "useCase": "Portfolio",
-      "tags": [],
-      "dependencies": [
-        "motion",
-        "react"
-      ]
-    },
-    {
       "slug": "device-unveil",
       "name": "Device Unveil",
       "export": "DeviceUnveil",
@@ -1178,6 +1165,28 @@
         "motion",
         "react"
       ]
+    },
+    {
+      "slug": "interactive-area-chart",
+      "name": "Interactive Area Chart",
+      "export": "InteractiveAreaChart",
+      "family": "data",
+      "description": "Area chart with range tabs, morphing line and a scrub tooltip",
+      "useCase": "Analytics dashboard",
+      "tags": [
+        "new",
+        "chart",
+        "area chart",
+        "graph",
+        "analytics",
+        "dashboard",
+        "data",
+        "metrics"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-11-29"
     },
     {
       "slug": "breath-dots",

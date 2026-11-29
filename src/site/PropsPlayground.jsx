@@ -14,10 +14,33 @@ const unquote = (s) => {
 }
 const isColour = (p, value) => /colou?r|^from$|^to$|tint|ink/i.test(p.name) || /^#[0-9a-f]{3,8}$/i.test(value || '')
 
+// Per-component control tweaks, keyed by slug then prop name: a short hint under the label, a unit,
+// a fixed list of options (renders a select instead of a text box) and a sensible min/max/max length.
+const TWEAKS = {
+  'interactive-area-chart': {
+    defaultRange: { options: ['7D', '30D', '1Y'], hint: 'Which tab is selected first' },
+    title: { hint: 'Small label above the number', max: 40 },
+    prefix: { hint: 'Put before the number, like $', max: 6 },
+    suffix: { hint: 'Put after the number, like % or k', max: 6 },
+    height: { hint: 'Height of the chart area', unit: 'px', min: 120, max: 600, step: 10 },
+    duration: { hint: 'Line animation when you switch tabs (0 = off)', unit: 'ms', min: 0, max: 2000, step: 50 },
+  },
+}
+
 /** Turns parseProps() output into editable controls with a parsed default. */
-export function controlsFor(props) {
+export function controlsFor(props, slug) {
+  const tw = TWEAKS[slug] || {}
   return props.flatMap((p) => {
     if (SKIP.has(p.name) || /^on[A-Z]/.test(p.name)) return []
+    const t = tw[p.name]
+    if (t) {
+      const d = p.type === 'string' ? unquote(p.default) : Number(p.default)
+      if (d === null || (p.type === 'number' && !Number.isFinite(d))) return []
+      const base = { ...p, initial: d, hint: t.hint, unit: t.unit }
+      if (t.options) return [{ ...base, kind: 'select', options: t.options }]
+      if (p.type === 'number') return [{ ...base, kind: 'number', min: t.min, max: t.max, step: t.step || 1 }]
+      return [{ ...base, kind: 'text', max: t.max || MAX_TEXT }]
+    }
     if (p.type === 'boolean') return [{ ...p, kind: 'boolean', initial: p.default === 'true' }]
     if (p.type === 'number') {
       const d = Number(p.default)
@@ -58,6 +81,7 @@ export function usageCode(item, props) {
 }
 
 const label = (name) => name.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())
+const Hint = ({ c }) => (c.hint ? <p className="mt-1 text-[11px] leading-snug text-faint">{c.hint}</p> : null)
 const round = (n) => Math.round(n * 1000) / 1000
 
 export default function PropsPlayground({ controls, values, onChange, onReset }) {
@@ -86,12 +110,23 @@ export default function PropsPlayground({ controls, values, onChange, onReset })
           if (c.kind === 'number') return (
             <div key={c.name} className="text-[13px] text-mute">
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label htmlFor={id}>{label(c.name)}</label>
+                <label htmlFor={id}>{label(c.name)}{c.unit ? ` (${c.unit})` : ''}</label>
                 <input type="number" aria-label={`${label(c.name)} value`} value={v} step={c.step} min={c.min} max={c.max}
                   onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n)) set(c.name, round(Math.min(c.max, Math.max(c.min, n)))) }}
                   className="h-7 w-20 rounded-md bg-panel2 px-2 text-right font-mono text-xs text-tx outline-none focus-visible:ring-2 focus-visible:ring-tx" />
               </div>
               <input id={id} type="range" min={c.min} max={c.max} step={c.step} value={v} onChange={(e) => set(c.name, round(Number(e.target.value)))} className="w-full accent-[var(--tx)]" />
+              <Hint c={c} />
+            </div>
+          )
+          if (c.kind === 'select') return (
+            <div key={c.name} className="text-[13px] text-mute">
+              <label htmlFor={id} className="mb-1.5 block">{label(c.name)}</label>
+              <select id={id} value={v} onChange={(e) => set(c.name, e.target.value)}
+                className="h-8 w-full rounded-lg bg-panel2 px-2 text-[13px] text-tx outline-none focus-visible:ring-2 focus-visible:ring-tx">
+                {c.options.map((o) => <option key={o} value={o}>{o}</option>)}
+              </select>
+              <Hint c={c} />
             </div>
           )
           if (c.kind === 'colour') return (
@@ -109,6 +144,7 @@ export default function PropsPlayground({ controls, values, onChange, onReset })
               <label htmlFor={id} className="mb-1.5 block">{label(c.name)}</label>
               <input id={id} type="text" value={v} maxLength={c.max} onChange={(e) => set(c.name, e.target.value.slice(0, c.max))}
                 className="h-8 w-full rounded-lg bg-panel2 px-2.5 text-[13px] text-tx outline-none focus-visible:ring-2 focus-visible:ring-tx" />
+              <Hint c={c} />
             </div>
           )
         })}

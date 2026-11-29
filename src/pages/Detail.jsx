@@ -62,7 +62,7 @@ export default function Detail() {
   const related = components.filter((c) => c.family === item.family && c.slug !== item.slug).slice(0, 4)
   const main = files?.[0]?.code
   const props = main ? parseProps(main) : []
-  const controls = controlsFor(props)
+  const controls = controlsFor(props, item.slug)
   const custom = changed(controls, tweaks)
   const aiSpec = [
     `# ${item.name} (kavynUI)`,

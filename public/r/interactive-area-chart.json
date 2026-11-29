@@ -1,0 +1,68 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "interactive-area-chart",
+  "title": "Interactive Area Chart",
+  "type": "registry:component",
+  "description": "Area chart with range tabs that morph, a scrub tooltip and keyboard reading",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/kavyn/interactive-area-chart.tsx",
+      "type": "registry:component",
+      "target": "@components/kavyn/interactive-area-chart.tsx",
+      "content": "'use client'\n\nimport { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'\n\nexport interface AreaPoint {\n  /** Label shown in the tooltip, for example \"Mar 4\". */\n  label: string\n  value: number\n}\n\nexport type AreaChartData = Record<string, AreaPoint[]>\n\nexport interface InteractiveAreaChartProps {\n  /** Datasets keyed by range label. Each key becomes a tab. */\n  data?: AreaChartData\n  /** Range shown first. Falls back to the first key. */\n  defaultRange?: string\n  title?: string\n  /** Height of the plot in pixels. */\n  height?: number\n  /** Text put before every number, like '$'. */\n  prefix?: string\n  /** Text put after every number, like '%'. */\n  suffix?: string\n  /** How long the morph between ranges takes, in ms. 0 turns it off. */\n  duration?: number\n  /** Called while the user scrubs, and with null when they leave. */\n  onScrub?: (point: AreaPoint | null, range: string) => void\n  className?: string\n}\n\nconst SAMPLES = 96\n\nfunction series(seed: number, n: number, start: number, drift: number, wobble: number, labeler: (i: number) => string): AreaPoint[] {\n  let s = seed\n  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)\n  let v = start\n  return Array.from({ length: n }, (_, i) => {\n    v += drift + (rnd() - 0.5) * wobble\n    return { label: labeler(i), value: Math.round(v) }\n  })\n}\nconst MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']\nconst DEFAULT_DATA: AreaChartData = {\n  '7D': series(7, 7, 9400, 55, 180, (i) => `Day ${i + 1}`),\n  '30D': series(30, 30, 8600, 55, 260, (i) => `Day ${i + 1}`),\n  '1Y': series(365, 12, 6200, 330, 520, (i) => MONTHS[i]),\n}\n\n/** Resample to n points by linear interpolation so any two datasets can be blended point by point. */\nfunction resample(pts: AreaPoint[], n: number): number[] {\n  if (pts.length === 0) return Array(n).fill(0)\n  if (pts.length === 1) return Array(n).fill(pts[0].value)\n  return Array.from({ length: n }, (_, i) => {\n    const t = (i / (n - 1)) * (pts.length - 1)\n    const a = Math.floor(t), b = Math.min(a + 1, pts.length - 1)\n    return pts[a].value + (pts[b].value - pts[a].value) * (t - a)\n  })\n}\n\n/** Smooth path through the points using monotone cubic steps, so the curve never overshoots the data. */\nfunction smooth(xs: number[], ys: number[]): string {\n  const n = xs.length\n  if (n < 2) return ''\n  const d: number[] = [], m: number[] = Array(n).fill(0)\n  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i] || 1))\n  m[0] = d[0]; m[n - 1] = d[n - 2]\n  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2\n  for (let i = 0; i < n - 1; i++) {\n    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue }\n    const a = m[i] / d[i], b = m[i + 1] / d[i], h = Math.hypot(a, b)\n    if (h > 3) { m[i] = (3 * a / h) * d[i]; m[i + 1] = (3 * b / h) * d[i] }\n  }\n  let p = `M${xs[0].toFixed(2)},${ys[0].toFixed(2)}`\n  for (let i = 0; i < n - 1; i++) {\n    const dx = (xs[i + 1] - xs[i]) / 3\n    p += `C${(xs[i] + dx).toFixed(2)},${(ys[i] + m[i] * dx).toFixed(2)} ${(xs[i + 1] - dx).toFixed(2)},${(ys[i + 1] - m[i + 1] * dx).toFixed(2)} ${xs[i + 1].toFixed(2)},${ys[i + 1].toFixed(2)}`\n  }\n  return p\n}\n\nconst ease = (t: number) => 1 - Math.pow(1 - t, 3)\n\n// A dependency free area chart. Tabs switch between datasets and the line morphs between them, even if you\n// switch again halfway. Move the pointer or use the arrow keys to read exact values. Colours come from your theme (--acc).\nexport default function InteractiveAreaChart({ data = DEFAULT_DATA, defaultRange = '30D', title = 'Portfolio value', height = 260, prefix = '$', suffix = '', duration = 600, onScrub, className = '' }: InteractiveAreaChartProps) {\n  const keys = useMemo(() => Object.keys(data), [data])\n  const [range, setRange] = useState(() => (keys.includes(defaultRange) ? defaultRange : keys[0]))\n  const active = keys.includes(range) ? range : keys[0]\n  const pts = useMemo(() => data[active] ?? [], [data, active])\n  const target = useMemo(() => resample(pts, SAMPLES), [pts])\n\n  const [shown, setShown] = useState<number[]>(target)\n  const shownRef = useRef(target)\n  const raf = useRef(0)\n  const [width, setWidth] = useState(560)\n  const [hover, setHover] = useState<number | null>(null)\n  const box = useRef<HTMLDivElement>(null)\n  const uid = useId().replace(/:/g, '')\n\n  // Morph from wherever the line is right now, so an interrupted switch never jumps.\n  useEffect(() => {\n    cancelAnimationFrame(raf.current)\n    const from = shownRef.current, to = target\n    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches\n    if (!duration || reduce) { shownRef.current = to; setShown(to); return }\n    const t0 = performance.now()\n    const step = (now: number) => {\n      const k = ease(Math.min(1, (now - t0) / duration))\n      const cur = to.map((v, i) => from[i] + (v - from[i]) * k)\n      shownRef.current = cur; setShown(cur)\n      if (k < 1) raf.current = requestAnimationFrame(step)\n    }\n    raf.current = requestAnimationFrame(step)\n    return () => cancelAnimationFrame(raf.current)\n  }, [target, duration])\n\n  useEffect(() => {\n    const el = box.current\n    if (!el || typeof ResizeObserver === 'undefined') return\n    const ro = new ResizeObserver(([e]) => setWidth(Math.max(200, Math.round(e.contentRect.width))))\n    ro.observe(el)\n    return () => ro.disconnect()\n  }, [])\n\n  const padX = 8, padTop = 16, padBottom = 8\n  const lo = Math.min(...target, ...shown), hi = Math.max(...target, ...shown)\n  const span = hi - lo || 1\n  const xs = shown.map((_, i) => padX + (i / (SAMPLES - 1)) * (width - padX * 2))\n  const ys = shown.map((v) => padTop + (1 - (v - lo) / span) * (height - padTop - padBottom))\n  const line = smooth(xs, ys)\n  const area = `${line}L${xs[SAMPLES - 1].toFixed(2)},${height}L${xs[0].toFixed(2)},${height}Z`\n\n  const fmt = useCallback((v: number) => `${prefix}${Math.round(v).toLocaleString('en-US')}${suffix}`, [prefix, suffix])\n  const last = pts[pts.length - 1]?.value ?? 0, first = pts[0]?.value ?? 0\n  const change = first ? ((last - first) / Math.abs(first)) * 100 : 0\n\n  // hover is an index into pts (the real data), not into the resampled line.\n  const idx = hover == null ? null : Math.min(pts.length - 1, Math.max(0, hover))\n  const sel = idx == null ? null : pts[idx]\n  const selX = idx == null ? 0 : padX + (pts.length === 1 ? 0.5 : idx / (pts.length - 1)) * (width - padX * 2)\n  const selY = idx == null ? 0 : padTop + (1 - (pts[idx].value - lo) / span) * (height - padTop - padBottom)\n\n  const move = (i: number | null) => {\n    setHover(i)\n    onScrub?.(i == null ? null : pts[Math.min(pts.length - 1, Math.max(0, i))] ?? null, active)\n  }\n  const onPointer = (e: PointerEvent<HTMLDivElement>) => {\n    const r = e.currentTarget.getBoundingClientRect()\n    const f = Math.min(1, Math.max(0, (e.clientX - r.left - padX) / (r.width - padX * 2)))\n    move(Math.round(f * (pts.length - 1)))\n  }\n  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {\n    const cur = hover ?? pts.length - 1\n    const next = e.key === 'ArrowLeft' ? cur - 1 : e.key === 'ArrowRight' ? cur + 1 : e.key === 'Home' ? 0 : e.key === 'End' ? pts.length - 1 : e.key === 'Escape' ? null : undefined\n    if (next === undefined) return\n    e.preventDefault()\n    move(next === null ? null : Math.min(pts.length - 1, Math.max(0, next)))\n  }\n\n  const tipLeft = Math.min(width - 110, Math.max(0, selX - 55))\n\n  return (\n    <div className={`w-full max-w-xl rounded-2xl border border-line bg-panel p-5 text-tx ${className}`}>\n      <div className=\"flex items-start justify-between gap-4\">\n        <div>\n          <p className=\"text-sm text-mute\">{title}</p>\n          <p className=\"mt-1 text-3xl font-semibold tabular-nums tracking-tight\">{fmt(sel ? sel.value : last)}</p>\n          <p className=\"mt-1 text-xs tabular-nums text-mute\">\n            {sel ? sel.label : <><span className={change >= 0 ? 'text-acc' : 'text-mute'}>{change >= 0 ? '+' : ''}{change.toFixed(1)}%</span> over {active}</>}\n          </p>\n        </div>\n        <div role=\"tablist\" aria-label=\"Range\" className=\"flex gap-1 rounded-full border border-line p-1\">\n          {keys.map((k) => (\n            <button key={k} type=\"button\" role=\"tab\" aria-selected={k === active} onClick={() => { setHover(null); setRange(k) }}\n              className={`rounded-full px-3 py-1 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-tx ${k === active ? 'bg-tx text-bg' : 'text-mute hover:text-tx'}`}>\n              {k}\n            </button>\n          ))}\n        </div>\n      </div>\n\n      <div ref={box} className=\"relative mt-5 touch-pan-y select-none rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-tx\" style={{ height }}\n        tabIndex={0} role=\"group\" aria-label={`${title} chart. Use left and right arrow keys to read values.`}\n        onPointerMove={onPointer} onPointerDown={onPointer} onPointerLeave={() => move(null)} onKeyDown={onKey} onBlur={() => move(null)}>\n        <svg width={width} height={height} className=\"absolute inset-0 text-acc\" aria-hidden=\"true\">\n          <defs>\n            <linearGradient id={`g${uid}`} x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n              <stop offset=\"0\" stopColor=\"currentColor\" stopOpacity=\"0.35\" />\n              <stop offset=\"1\" stopColor=\"currentColor\" stopOpacity=\"0\" />\n            </linearGradient>\n          </defs>\n          {[0.25, 0.5, 0.75].map((f) => <line key={f} x1=\"0\" x2={width} y1={height * f} y2={height * f} className=\"stroke-line\" strokeDasharray=\"3 5\" />)}\n          <path d={area} fill={`url(#g${uid})`} />\n          <path d={line} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n          {sel && (\n            <g>\n              <line x1={selX} x2={selX} y1={0} y2={height} className=\"stroke-line2\" />\n              <circle cx={selX} cy={selY} r=\"5\" fill=\"currentColor\" className=\"stroke-bg\" strokeWidth=\"2\" />\n            </g>\n          )}\n        </svg>\n        {sel && (\n          <div className=\"pointer-events-none absolute top-0 w-[110px] rounded-md border border-line bg-bg px-2 py-1 text-center text-xs tabular-nums shadow-sm\" style={{ left: tipLeft }}>\n            <span className=\"text-mute\">{sel.label}</span> <span className=\"font-medium\">{fmt(sel.value)}</span>\n          </div>\n        )}\n      </div>\n      <p className=\"sr-only\" aria-live=\"polite\">{sel ? `${sel.label}: ${fmt(sel.value)}` : ''}</p>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-bg": "var(--bg)",
+      "color-panel": "var(--panel)",
+      "color-panel2": "var(--panel2)",
+      "color-line": "var(--line)",
+      "color-line2": "var(--line2)",
+      "color-tx": "var(--tx)",
+      "color-mute": "var(--mute)",
+      "color-faint": "var(--faint)",
+      "color-acc": "var(--acc)",
+      "color-acc-fg": "var(--acc-fg)"
+    },
+    "light": {
+      "bg": "#ffffff",
+      "panel": "#f5f5f7",
+      "panel2": "#e8e8ed",
+      "line": "#e5e5ea",
+      "line2": "#d2d2d7",
+      "tx": "#1d1d1f",
+      "mute": "#6e6e73",
+      "faint": "#a1a1a6",
+      "acc": "#1d1d1f",
+      "acc-fg": "#ffffff"
+    },
+    "dark": {
+      "bg": "#000000",
+      "panel": "#141416",
+      "panel2": "#1f1f22",
+      "line": "#262628",
+      "line2": "#3a3a3d",
+      "tx": "#f5f5f7",
+      "mute": "#a1a1a6",
+      "faint": "#6e6e73",
+      "acc": "#f5f5f7",
+      "acc-fg": "#000000"
+    }
+  },
+  "css": {
+    ".light": {
+      "--bg": "#ffffff",
+      "--panel": "#f5f5f7",
+      "--panel2": "#e8e8ed",
+      "--line": "#e5e5ea",
+      "--line2": "#d2d2d7",
+      "--tx": "#1d1d1f",
+      "--mute": "#6e6e73",
+      "--faint": "#a1a1a6",
+      "--acc": "#1d1d1f",
+      "--acc-fg": "#ffffff"
+    }
+  }
+}
