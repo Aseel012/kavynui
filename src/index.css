@@ -73,3 +73,6 @@ body { background: var(--bg); color: var(--tx); font-family: var(--font-sans); -
 .kv-logo:hover .kv-spin { transform: rotate(180deg) scale(1.12); }
 .kv-logo:hover .kv-key { animation-play-state: paused; }
 .kv-logo:active { transform: scale(.97); }
+
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/newsreader";
