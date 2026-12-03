@@ -1677,6 +1677,21 @@
         "motion",
         "react"
       ]
+    },
+        {
+      "slug": "company-card",
+      "name": "Company Card",
+      "export": "CompanyCard",
+      "family": "cards",
+      "description": "A business card with a settings panel for gradients and line motifs",
+      "useCase": "Team page or contact card",
+      "tags": [
+        "new"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04"
     }
   ]
 }
