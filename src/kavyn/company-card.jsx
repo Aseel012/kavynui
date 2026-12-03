@@ -46,13 +46,13 @@ const ring = (n, rx, ry, cx, cy) =>
   ))
 
 const MOTIFS = [
-  { id: 'mandala', name: 'Mandala', draw: () => petals(12, 50, 50, 126, 68, 27) },
-  { id: 'mandala-rising', name: 'Mandala rising', draw: () => petals(14, 95, 95, 212, 250, 40) },
-  { id: 'mandala-corner', name: 'Mandala corner', draw: () => petals(12, 62, 62, 330, 70, 30) },
-  { id: 'gateway', name: 'Concentric gateway', draw: () => [1, 2, 3, 4, 5].map((i) => <path key={i} d={`M${212 - i * 34} 243V${200 - i * 28}a${i * 34} ${i * 34} 0 0 1 ${i * 68} 0V243`} />) },
-  { id: 'arch', name: 'Gateway arch', draw: () => (<><path d="M150 243V120a62 62 0 0 1 124 0V243" /><path d="M175 243V125a37 37 0 0 1 74 0V243" /></>) },
-  { id: 'glow', name: 'Gateway glow', glow: true, draw: () => <path d="M150 243V130a62 62 0 0 1 124 0V243" /> },
-  { id: 'medallion', name: 'Gateway medallion', draw: () => (<><circle cx="212" cy="121" r="70" />{ring(12, 60, 24, 212, 121)}</>) },
+  { id: 'mandala', vb: '26 -32 200 200', name: 'Mandala', draw: () => petals(12, 50, 50, 126, 68, 27) },
+  { id: 'mandala-rising', vb: '22 60 380 380', name: 'Mandala rising', draw: () => petals(14, 95, 95, 212, 250, 40) },
+  { id: 'mandala-corner', vb: '206 -54 248 248', name: 'Mandala corner', draw: () => petals(12, 62, 62, 330, 70, 30) },
+  { id: 'gateway', vb: '42 -110 340 353', name: 'Concentric gateway', draw: () => [1, 2, 3, 4, 5].map((i) => <path key={i} d={`M${212 - i * 34} 243V${200 - i * 28}a${i * 34} ${i * 34} 0 0 1 ${i * 68} 0V243`} />) },
+  { id: 'arch', vb: '150 58 124 185', name: 'Gateway arch', draw: () => (<><path d="M150 243V120a62 62 0 0 1 124 0V243" /><path d="M175 243V125a37 37 0 0 1 74 0V243" /></>) },
+  { id: 'glow', vb: '92 68 240 175', name: 'Gateway glow', glow: true, draw: () => <path d="M150 243V130a62 62 0 0 1 124 0V243" /> },
+  { id: 'medallion', vb: '142 51 140 140', name: 'Gateway medallion', draw: () => (<><circle cx="212" cy="121" r="70" />{ring(12, 60, 24, 212, 121)}</>) },
   { id: 'none', name: 'No motif', draw: () => null },
 ]
 
@@ -404,16 +404,36 @@ export default function CompanyCard({
                             animate={swatchOn ? { y: 0, scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 420, damping: 20, delay: 0.3 + (grp.off + i) * 0.03 } } : { y: 10, scale: 0.4, opacity: 0, transition: { duration: 0.15 } }}
                             className={`relative aspect-square w-full max-w-8 justify-self-center rounded-full ${ringCls}`}
                           >
-                            <span className="absolute inset-0 overflow-hidden rounded-full" style={{ background: grp.off ? GRADIENTS[0].bg : x.bg, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.08)' }}>
-                              {grp.off ? (
-                                <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-[5px] size-[calc(100%-10px)]" style={{ opacity: 0.85 }} aria-hidden="true">
-                                  <g fill="none" stroke="#fff" strokeWidth="7">{x.draw()}</g>
-                                </svg>
-                              ) : null}
-                            </span>
-                            {i === grp.cur ? (
-                              <motion.span aria-hidden="true" className="pointer-events-none absolute inset-[3px] rounded-full border-2 border-bg" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={SPRING} />
-                            ) : null}
+                            {(() => {
+                              const on = i === grp.cur
+                              const bg = grp.off ? GRADIENTS[0].bg : x.bg
+                              // Each motif is shown fitted whole, centred, in a 22px box (like the original's swatch icons).
+                              const art = grp.off ? (
+                                x.id === 'none' ? (
+                                  <span aria-hidden="true" className="absolute left-1/2 top-1/2 h-[1.5px] w-[70%] -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded-full bg-white" style={{ opacity: 0.7 }} />
+                                ) : (
+                                  <svg viewBox={x.vb} preserveAspectRatio="xMidYMid meet" className="absolute inset-[5px] size-[calc(100%-10px)] overflow-visible [&_*]:[vector-effect:non-scaling-stroke]" style={{ opacity: 0.85 }} aria-hidden="true">
+                                                                        <g fill="none" stroke="#fff" strokeWidth="0.8">{x.draw()}</g>
+                                  </svg>
+                                )
+                              ) : null
+                              // Selected: the ring is a real transparent gap (cut with a mask), so it shows whatever surface
+                              // the swatch sits on. Outer band r 13-16, gap r 11-13, inner disc r 0-11 (of a 16px radius).
+                              const outer = on ? 'radial-gradient(closest-side, transparent 80.6%, #000 81.3%)' : undefined
+                              const inner = 'radial-gradient(closest-side, #000 68.2%, transparent 68.9%)'
+                              return (
+                                <>
+                                  <span className="absolute inset-0 overflow-hidden rounded-full" style={{ background: bg, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.08)', WebkitMaskImage: outer, maskImage: outer }}>
+                                    {on ? null : art}
+                                  </span>
+                                  {on ? (
+                                    <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: bg, WebkitMaskImage: inner, maskImage: inner }} initial={{ scale: 1.2, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} transition={SPRING}>
+                                      {art}
+                                    </motion.span>
+                                  ) : null}
+                                </>
+                              )
+                            })()}
                           </motion.button>
                         ))}
                       </div>
