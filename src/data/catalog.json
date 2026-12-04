@@ -1692,6 +1692,17 @@
         "react"
       ],
       "added": "2026-12-04"
+    },
+        {
+      "slug": "glass-sphere-slider",
+      "name": "Glass Sphere Slider",
+      "export": "GlassSphereSlider",
+      "family": "interactive",
+      "description": "Drag a row of dithered shapes that stretch and flow like liquid",
+      "useCase": "Feature picker, onboarding or landing hero",
+      "tags": ["new"],
+      "dependencies": ["motion", "react"],
+      "added": "2026-12-04"
     }
   ]
 }

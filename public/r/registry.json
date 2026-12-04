@@ -2574,10 +2574,10 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "odometer-figures",
-      "title": "Odometer Figures",
+      "name": "dial-counter",
+      "title": "Dial Counter",
       "type": "registry:component",
-      "description": "Digits roll with a mechanical overshoot",
+      "description": "Drag an arc dial and the number rolls with it",
       "dependencies": [
         "motion@^12.43.0"
       ],
@@ -2635,9 +2635,9 @@
       },
       "files": [
         {
-          "path": "src/kavyn/odometer-figures.jsx",
+          "path": "src/kavyn/dial-counter.jsx",
           "type": "registry:file",
-          "target": "@components/kavyn/odometer-figures.jsx"
+          "target": "@components/kavyn/dial-counter.jsx"
         }
       ]
     },
@@ -3191,75 +3191,6 @@
           "path": "src/kavyn/timeline-rail.jsx",
           "type": "registry:file",
           "target": "@components/kavyn/timeline-rail.jsx"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "masonry-drift",
-      "title": "Masonry Drift",
-      "type": "registry:component",
-      "description": "Columns drift at different speeds",
-      "dependencies": [
-        "motion@^12.43.0"
-      ],
-      "cssVars": {
-        "theme": {
-          "color-bg": "var(--bg)",
-          "color-panel": "var(--panel)",
-          "color-panel2": "var(--panel2)",
-          "color-line": "var(--line)",
-          "color-line2": "var(--line2)",
-          "color-tx": "var(--tx)",
-          "color-mute": "var(--mute)",
-          "color-faint": "var(--faint)",
-          "color-acc": "var(--acc)",
-          "color-acc-fg": "var(--acc-fg)"
-        },
-        "light": {
-          "bg": "#ffffff",
-          "panel": "#f5f5f7",
-          "panel2": "#e8e8ed",
-          "line": "#e5e5ea",
-          "line2": "#d2d2d7",
-          "tx": "#1d1d1f",
-          "mute": "#6e6e73",
-          "faint": "#a1a1a6",
-          "acc": "#1d1d1f",
-          "acc-fg": "#ffffff"
-        },
-        "dark": {
-          "bg": "#000000",
-          "panel": "#141416",
-          "panel2": "#1f1f22",
-          "line": "#262628",
-          "line2": "#3a3a3d",
-          "tx": "#f5f5f7",
-          "mute": "#a1a1a6",
-          "faint": "#6e6e73",
-          "acc": "#f5f5f7",
-          "acc-fg": "#000000"
-        }
-      },
-      "css": {
-        ".light": {
-          "--bg": "#ffffff",
-          "--panel": "#f5f5f7",
-          "--panel2": "#e8e8ed",
-          "--line": "#e5e5ea",
-          "--line2": "#d2d2d7",
-          "--tx": "#1d1d1f",
-          "--mute": "#6e6e73",
-          "--faint": "#a1a1a6",
-          "--acc": "#1d1d1f",
-          "--acc-fg": "#ffffff"
-        }
-      },
-      "files": [
-        {
-          "path": "src/kavyn/masonry-drift.jsx",
-          "type": "registry:file",
-          "target": "@components/kavyn/masonry-drift.jsx"
         }
       ]
     },
@@ -4997,6 +4928,73 @@
           "path": "src/kavyn/commit-grove.jsx",
           "type": "registry:file",
           "target": "@components/kavyn/commit-grove.jsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "interactive-area-chart",
+      "title": "Interactive Area Chart",
+      "type": "registry:component",
+      "description": "Area chart with range tabs, morphing line and a scrub tooltip",
+      "dependencies": [],
+      "cssVars": {
+        "theme": {
+          "color-bg": "var(--bg)",
+          "color-panel": "var(--panel)",
+          "color-panel2": "var(--panel2)",
+          "color-line": "var(--line)",
+          "color-line2": "var(--line2)",
+          "color-tx": "var(--tx)",
+          "color-mute": "var(--mute)",
+          "color-faint": "var(--faint)",
+          "color-acc": "var(--acc)",
+          "color-acc-fg": "var(--acc-fg)"
+        },
+        "light": {
+          "bg": "#ffffff",
+          "panel": "#f5f5f7",
+          "panel2": "#e8e8ed",
+          "line": "#e5e5ea",
+          "line2": "#d2d2d7",
+          "tx": "#1d1d1f",
+          "mute": "#6e6e73",
+          "faint": "#a1a1a6",
+          "acc": "#1d1d1f",
+          "acc-fg": "#ffffff"
+        },
+        "dark": {
+          "bg": "#000000",
+          "panel": "#141416",
+          "panel2": "#1f1f22",
+          "line": "#262628",
+          "line2": "#3a3a3d",
+          "tx": "#f5f5f7",
+          "mute": "#a1a1a6",
+          "faint": "#6e6e73",
+          "acc": "#f5f5f7",
+          "acc-fg": "#000000"
+        }
+      },
+      "css": {
+        ".light": {
+          "--bg": "#ffffff",
+          "--panel": "#f5f5f7",
+          "--panel2": "#e8e8ed",
+          "--line": "#e5e5ea",
+          "--line2": "#d2d2d7",
+          "--tx": "#1d1d1f",
+          "--mute": "#6e6e73",
+          "--faint": "#a1a1a6",
+          "--acc": "#1d1d1f",
+          "--acc-fg": "#ffffff"
+        }
+      },
+      "files": [
+        {
+          "path": "src/kavyn/interactive-area-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/kavyn/interactive-area-chart.tsx"
         }
       ]
     },
@@ -7038,6 +7036,144 @@
           "path": "src/kavyn/ink-smoke.jsx",
           "type": "registry:file",
           "target": "@components/kavyn/ink-smoke.jsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "company-card",
+      "title": "Company Card",
+      "type": "registry:component",
+      "description": "A business card with a settings panel for gradients and line motifs",
+      "dependencies": [
+        "motion@^12.43.0"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-bg": "var(--bg)",
+          "color-panel": "var(--panel)",
+          "color-panel2": "var(--panel2)",
+          "color-line": "var(--line)",
+          "color-line2": "var(--line2)",
+          "color-tx": "var(--tx)",
+          "color-mute": "var(--mute)",
+          "color-faint": "var(--faint)",
+          "color-acc": "var(--acc)",
+          "color-acc-fg": "var(--acc-fg)"
+        },
+        "light": {
+          "bg": "#ffffff",
+          "panel": "#f5f5f7",
+          "panel2": "#e8e8ed",
+          "line": "#e5e5ea",
+          "line2": "#d2d2d7",
+          "tx": "#1d1d1f",
+          "mute": "#6e6e73",
+          "faint": "#a1a1a6",
+          "acc": "#1d1d1f",
+          "acc-fg": "#ffffff"
+        },
+        "dark": {
+          "bg": "#000000",
+          "panel": "#141416",
+          "panel2": "#1f1f22",
+          "line": "#262628",
+          "line2": "#3a3a3d",
+          "tx": "#f5f5f7",
+          "mute": "#a1a1a6",
+          "faint": "#6e6e73",
+          "acc": "#f5f5f7",
+          "acc-fg": "#000000"
+        }
+      },
+      "css": {
+        ".light": {
+          "--bg": "#ffffff",
+          "--panel": "#f5f5f7",
+          "--panel2": "#e8e8ed",
+          "--line": "#e5e5ea",
+          "--line2": "#d2d2d7",
+          "--tx": "#1d1d1f",
+          "--mute": "#6e6e73",
+          "--faint": "#a1a1a6",
+          "--acc": "#1d1d1f",
+          "--acc-fg": "#ffffff"
+        }
+      },
+      "files": [
+        {
+          "path": "src/kavyn/company-card.jsx",
+          "type": "registry:file",
+          "target": "@components/kavyn/company-card.jsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "glass-sphere-slider",
+      "title": "Glass Sphere Slider",
+      "type": "registry:component",
+      "description": "Drag a row of dithered shapes that stretch and flow like liquid",
+      "dependencies": [
+        "motion@^12.43.0"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-bg": "var(--bg)",
+          "color-panel": "var(--panel)",
+          "color-panel2": "var(--panel2)",
+          "color-line": "var(--line)",
+          "color-line2": "var(--line2)",
+          "color-tx": "var(--tx)",
+          "color-mute": "var(--mute)",
+          "color-faint": "var(--faint)",
+          "color-acc": "var(--acc)",
+          "color-acc-fg": "var(--acc-fg)"
+        },
+        "light": {
+          "bg": "#ffffff",
+          "panel": "#f5f5f7",
+          "panel2": "#e8e8ed",
+          "line": "#e5e5ea",
+          "line2": "#d2d2d7",
+          "tx": "#1d1d1f",
+          "mute": "#6e6e73",
+          "faint": "#a1a1a6",
+          "acc": "#1d1d1f",
+          "acc-fg": "#ffffff"
+        },
+        "dark": {
+          "bg": "#000000",
+          "panel": "#141416",
+          "panel2": "#1f1f22",
+          "line": "#262628",
+          "line2": "#3a3a3d",
+          "tx": "#f5f5f7",
+          "mute": "#a1a1a6",
+          "faint": "#6e6e73",
+          "acc": "#f5f5f7",
+          "acc-fg": "#000000"
+        }
+      },
+      "css": {
+        ".light": {
+          "--bg": "#ffffff",
+          "--panel": "#f5f5f7",
+          "--panel2": "#e8e8ed",
+          "--line": "#e5e5ea",
+          "--line2": "#d2d2d7",
+          "--tx": "#1d1d1f",
+          "--mute": "#6e6e73",
+          "--faint": "#a1a1a6",
+          "--acc": "#1d1d1f",
+          "--acc-fg": "#ffffff"
+        }
+      },
+      "files": [
+        {
+          "path": "src/kavyn/glass-sphere-slider.jsx",
+          "type": "registry:file",
+          "target": "@components/kavyn/glass-sphere-slider.jsx"
         }
       ]
     }
