@@ -1,0 +1,6 @@
+Earth day/night photos used by the Before / After Blade demo.
+Day: "Blue Marble Next Generation + topography + bathymetry" by Reto Stockli, NASA Earth Observatory. Public domain (NASA).
+  https://commons.wikimedia.org/wiki/File:Blue_Marble_Next_Generation_%2B_topography_%2B_bathymetry.jpg
+Night: "The earth at night" (Black Marble 2012), NASA Earth Observatory / NOAA NGDC. Public domain (NASA).
+  https://commons.wikimedia.org/wiki/File:The_earth_at_night.jpg
+Cropped and resized to 1200x900 JPEG. NASA imagery is not copyrighted; credit is a courtesy.

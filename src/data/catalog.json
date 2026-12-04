@@ -34,7 +34,7 @@
       "id": "cards",
       "name": "Cards & layout",
       "blurb": "Feature grids, bento tiles and surfaces",
-      "count": 9
+      "count": 10
     },
     {
       "id": "proof",
@@ -46,7 +46,7 @@
       "id": "interactive",
       "name": "Interactive",
       "blurb": "Things people tap, drag and open",
-      "count": 10
+      "count": 11
     },
     {
       "id": "data",
@@ -70,7 +70,7 @@
       "id": "bg",
       "name": "Backgrounds",
       "blurb": "Theme-aware shaders and canvases behind content",
-      "count": 18
+      "count": 27
     }
   ],
   "components": [
@@ -955,15 +955,17 @@
       "name": "Before / After Blade",
       "export": "BeforeAfterBlade",
       "family": "interactive",
-      "description": "Angled blade wipes between two images",
-      "useCase": "Photo editor",
+      "description": "Before/after slider: the edge bends as you drag, the photo it moves into smears with a colour split, dots spray off",
+      "useCase": "Photo editor, day and night, product shots",
       "tags": [
-        "featured"
+        "featured",
+        "new"
       ],
       "dependencies": [
         "motion",
         "react"
-      ]
+      ],
+      "added": "2026-12-04"
     },
     {
       "slug": "lens-loupe",
@@ -1678,7 +1680,7 @@
         "react"
       ]
     },
-        {
+    {
       "slug": "company-card",
       "name": "Company Card",
       "export": "CompanyCard",
@@ -1693,16 +1695,219 @@
       ],
       "added": "2026-12-04"
     },
-        {
+    {
       "slug": "glass-sphere-slider",
       "name": "Glass Sphere Slider",
       "export": "GlassSphereSlider",
       "family": "interactive",
       "description": "Drag a row of dithered shapes that stretch and flow like liquid",
       "useCase": "Feature picker, onboarding or landing hero",
-      "tags": ["new"],
-      "dependencies": ["motion", "react"],
+      "tags": [
+        "new"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
       "added": "2026-12-04"
+    },
+    {
+      "slug": "dither-field",
+      "name": "Dither Field",
+      "export": "DitherField",
+      "family": "bg",
+      "description": "The engine: 8 patterns, 6 dither styles, pixel size, tones, cursor modes.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "shader-bg.tsx"
+      ]
+    },
+    {
+      "slug": "dither-waves",
+      "name": "Dither Waves",
+      "export": "DitherWaves",
+      "family": "bg",
+      "description": "Slow dithered waves, cursor glow.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-ripples",
+      "name": "Dither Ripples",
+      "export": "DitherRipples",
+      "family": "bg",
+      "description": "Halftone ripples, rings out of the cursor.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-plasma",
+      "name": "Dither Plasma",
+      "export": "DitherPlasma",
+      "family": "bg",
+      "description": "Four-tone plasma that bends under the cursor.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-terrain",
+      "name": "Dither Terrain",
+      "export": "DitherTerrain",
+      "family": "bg",
+      "description": "Contour terrain in pixels.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-grid",
+      "name": "Dither Grid",
+      "export": "DitherGrid",
+      "family": "bg",
+      "description": "Cell grid pulse with cursor rings.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-rain",
+      "name": "Dither Rain",
+      "export": "DitherRain",
+      "family": "bg",
+      "description": "Falling pixel rain, cursor pushes it.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-vortex",
+      "name": "Dither Vortex",
+      "export": "DitherVortex",
+      "family": "bg",
+      "description": "Spinning dithered spiral.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-orbs",
+      "name": "Dither Orbs",
+      "export": "DitherOrbs",
+      "family": "bg",
+      "description": "Halftone metaballs.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
     }
   ]
 }

@@ -5,7 +5,7 @@ import { bySlug, familyById, components, neighbors } from '@/lib/catalog'
 import { getSource, parseProps, fileOf } from '@/lib/registry'
 import { Demo, GROW } from '@/site/Preview'
 import CodeBlock, { CopyButton } from '@/site/CodeBlock'
-import PropsPlayground, { controlsFor, changed, usageCode } from '@/site/PropsPlayground'
+import PropsPlayground, { controlsFor, changed, usageCode, looksFor } from '@/site/PropsPlayground'
 import NotFound from './NotFound'
 import InstallCard from '@/site/InstallCard'
 import { useSEO } from '@/lib/seo'
@@ -143,7 +143,7 @@ export default function Detail() {
             </motion.div>
           )}
         </AnimatePresence>
-        {tab === 'preview' && <PropsPlayground controls={controls} values={tweaks} onChange={setTweaks} onReset={() => setTweaks({})} />}
+        {tab === 'preview' && <PropsPlayground controls={controls} values={tweaks} onChange={setTweaks} onReset={() => setTweaks({})} looks={looksFor(item.slug)} />}
       </div>
 
       <section className="mt-12 grid gap-8 lg:grid-cols-[1fr_260px]">

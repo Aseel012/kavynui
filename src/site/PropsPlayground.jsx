@@ -37,6 +37,60 @@ const TWEAKS = {
   },
 }
 
+TWEAKS['before-after-blade'] = {
+  scene: { options: ['europe', 'asia', 'americas'], hint: 'Which pair of photos' },
+  before: { hint: 'Photo on the left, a path like /compare/day.jpg (empty = the scene)', max: 120 },
+  after: { hint: 'Photo on the right (empty = the scene)', max: 120 },
+  beforeLabel: { hint: 'Chip on the left photo', max: 16 },
+  afterLabel: { hint: 'Chip on the right photo', max: 16 },
+  initial: { hint: 'Where the edge starts', unit: '%', min: 0, max: 100, step: 1 },
+  rounded: { hint: 'Corner radius', unit: 'px', min: 0, max: 48, step: 1 },
+  bend: { hint: 'How far the edge bends while you drag', unit: '%', min: 0, max: 40, step: 1 },
+  drift: { hint: 'How far the photo slides with the drag', unit: 'px', min: 0, max: 30, step: 1 },
+  blur: { hint: 'Motion blur on the photo the edge moves into', unit: 'px', min: 0, max: 16, step: 0.5 },
+  aberration: { hint: 'Red and blue colour split while moving', unit: 'px', min: 0, max: 10, step: 0.5 },
+  density: { hint: 'How many dots spray off the edge', min: 0, max: 12, step: 1 },
+  __looks: [
+    { name: 'Default', values: {} },
+    { name: 'Smooth', values: { bend: 8, blur: 2, aberration: 0, drift: 4, dots: false } },
+    { name: 'Wild', values: { bend: 32, blur: 12, aberration: 7, drift: 24, density: 10 } },
+    { name: 'Clean', values: { bend: 0, blur: 0, aberration: 0, drift: 0, dots: false } },
+    { name: 'Sharp', values: { rounded: 0 } },
+    { name: 'Asia', values: { scene: 'asia' } },
+    { name: 'Americas', values: { scene: 'americas' } },
+  ],
+}
+
+const DITHER_CONTROLS = {
+  pattern: { options: ['waves', 'ripples', 'plasma', 'terrain', 'grid', 'rain', 'vortex', 'orbs'], hint: 'What moves' },
+  dither: { options: ['bayer8', 'bayer4', 'halftone', 'lines', 'noise', 'grain'], hint: 'How it turns into pixels' },
+  cursor: { options: ['none', 'glow', 'ripple', 'push'], hint: 'What the pointer does to it' },
+  pixel: { hint: 'Size of one dither pixel', unit: 'px', min: 1, max: 12, step: 1 },
+  levels: { hint: '2 = pure one-bit, more = posterised', min: 2, max: 6, step: 1 },
+  contrast: { hint: 'How hard the light and dark separate', min: 0.6, max: 2.6, step: 0.05 },
+  speed: { hint: 'How fast it moves', min: 0, max: 3, step: 0.05 },
+  intensity: { hint: 'Strength of the colour', min: 0, max: 2, step: 0.05 },
+  scale: { hint: 'Zoom of the pattern', min: 0.4, max: 2.5, step: 0.05 },
+}
+// Ready-made looks: one click sets several controls at once (the "variations" row above the controls).
+const LOOKS = [
+  { name: 'Mono', values: {} },
+  { name: 'Violet', values: { color: '#7c5cff', levels: 2, dither: 'bayer8' } },
+  { name: 'Ember', values: { color: '#ff6b3d', levels: 4, dither: 'bayer4' } },
+  { name: 'Mint', values: { color: '#2bd4a0', levels: 2, dither: 'noise', pixel: 3 } },
+  { name: 'Ocean', values: { color: '#4da3ff', levels: 3, dither: 'halftone', pixel: 4 } },
+  { name: 'Rose', values: { color: '#ff4d8d', levels: 2, dither: 'lines' } },
+  { name: 'Chunky', values: { pixel: 8, levels: 3, dither: 'bayer4', contrast: 1.6 } },
+  { name: 'Fine', values: { pixel: 2, levels: 2, dither: 'bayer8', contrast: 1.3 } },
+  { name: 'Posterised', values: { levels: 5, dither: 'bayer4', pixel: 4 } },
+]
+for (const slug of ['dither-field', 'dither-waves', 'dither-ripples', 'dither-plasma', 'dither-terrain', 'dither-grid', 'dither-rain', 'dither-vortex', 'dither-orbs']) {
+  TWEAKS[slug] = { ...DITHER_CONTROLS, __looks: LOOKS }
+}
+
+/** Ready-made looks declared for a component (empty when it has none). */
+export const looksFor = (slug) => TWEAKS[slug]?.__looks || []
+
 /** Turns parseProps() output into editable controls with a parsed default. */
 export function controlsFor(props, slug) {
   const tw = TWEAKS[slug] || {}
@@ -90,12 +144,16 @@ export function usageCode(item, props) {
   return `import ${item.export} from '@/components/kavyn/${item.slug}'\n\nexport default function Page() {\n  return (\n    ${tag}\n  )\n}`
 }
 
+const SWATCHES = ['#ff5ea8', '#ff6b3d', '#ffb020', '#2bd4a0', '#4da3ff', '#7c5cff', '#f4f4f6', '#17171c']
 const label = (name) => name.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())
 const Hint = ({ c }) => (c.hint ? <p className="mt-1 text-[11px] leading-snug text-faint">{c.hint}</p> : null)
 const round = (n) => Math.round(n * 1000) / 1000
 
-export default function PropsPlayground({ controls, values, onChange, onReset }) {
+export default function PropsPlayground({ controls, values, onChange, onReset, looks = [] }) {
   if (!controls.length) return null
+  const lookOn = (l) => Object.keys(l.values).length === 0
+    ? !controls.some((c) => c.name in values && values[c.name] !== c.initial)
+    : Object.entries(l.values).every(([k, v]) => (k in values ? values[k] : controls.find((c) => c.name === k)?.initial) === v)
   const set = (name, v) => onChange({ ...values, [name]: v })
   const dirty = controls.some((c) => c.name in values && values[c.name] !== c.initial)
   return (
@@ -104,6 +162,15 @@ export default function PropsPlayground({ controls, values, onChange, onReset })
         <h2 className="text-[13px] font-medium text-tx">Customize</h2>
         <button type="button" onClick={onReset} disabled={!dirty} className="h-7 rounded-full px-3 text-xs text-mute hover:text-tx disabled:opacity-40">Reset</button>
       </div>
+      {looks.length > 0 && (
+        <div className="mb-4 flex flex-wrap gap-1.5" role="group" aria-label="Variations">
+          {looks.map((l) => (
+            <button key={l.name} type="button" aria-pressed={lookOn(l)}
+              onClick={() => (Object.keys(l.values).length ? onChange({ ...values, ...l.values }) : onReset())}
+              className={`h-7 rounded-full px-3 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-tx ${lookOn(l) ? 'bg-tx text-bg' : 'bg-panel2 text-mute hover:text-tx'}`}>{l.name}</button>
+          ))}
+        </div>
+      )}
       <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         {controls.map((c) => {
           const v = c.name in values ? values[c.name] : c.initial
@@ -132,21 +199,39 @@ export default function PropsPlayground({ controls, values, onChange, onReset })
           if (c.kind === 'select') return (
             <div key={c.name} className="text-[13px] text-mute">
               <label htmlFor={id} className="mb-1.5 block">{label(c.name)}</label>
-              <select id={id} value={v} onChange={(e) => set(c.name, e.target.value)}
-                className="h-8 w-full rounded-lg bg-panel2 px-2 text-[13px] text-tx outline-none focus-visible:ring-2 focus-visible:ring-tx">
-                {c.options.map((o) => <option key={o} value={o}>{o}</option>)}
-              </select>
+              {c.options.length <= 4 ? (
+                <div id={id} role="radiogroup" className="flex gap-1 rounded-lg bg-panel2 p-0.5">
+                  {c.options.map((o) => (
+                    <button key={o} type="button" role="radio" aria-checked={v === o} onClick={() => set(c.name, o)}
+                      className={`h-7 flex-1 rounded-md px-1 text-[12px] capitalize transition-colors focus-visible:ring-2 focus-visible:ring-tx ${v === o ? 'bg-tx text-bg' : 'text-mute hover:text-tx'}`}>{o}</button>
+                  ))}
+                </div>
+              ) : (
+                <select id={id} value={v} onChange={(e) => set(c.name, e.target.value)}
+                  className="h-8 w-full rounded-lg bg-panel2 px-2 text-[13px] capitalize text-tx outline-none focus-visible:ring-2 focus-visible:ring-tx">
+                  {c.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+              )}
               <Hint c={c} />
             </div>
           )
           if (c.kind === 'colour') return (
-            <div key={c.name} className="flex items-center justify-between gap-3 text-[13px] text-mute">
-              <label htmlFor={id}>{label(c.name)}</label>
-              <span className="flex items-center gap-2">
-                {!v && <span className="text-xs text-faint">theme</span>}
-                <input id={id} type="color" value={/^#[0-9a-f]{6}$/i.test(v) ? v : '#888888'} onChange={(e) => set(c.name, e.target.value)} className="h-7 w-10 cursor-pointer rounded-md border border-line bg-transparent" />
-                {v && v !== c.initial && <button type="button" onClick={() => set(c.name, c.initial)} className="text-xs text-faint hover:text-tx" aria-label={`Reset ${label(c.name)}`}>×</button>}
-              </span>
+            <div key={c.name} className="text-[13px] text-mute">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor={id}>{label(c.name)}</label>
+                <span className="flex items-center gap-2">
+                  {!v && <span className="text-xs text-faint">theme</span>}
+                  {v && v !== c.initial && <button type="button" onClick={() => set(c.name, c.initial)} className="text-xs text-faint hover:text-tx" aria-label={`Reset ${label(c.name)}`}>Reset</button>}
+                  <input id={id} type="color" value={/^#[0-9a-f]{6}$/i.test(v) ? v : '#888888'} onChange={(e) => set(c.name, e.target.value)} className="h-7 w-9 cursor-pointer rounded-md border border-line bg-transparent" />
+                </span>
+              </div>
+              <div className="flex gap-1.5" role="group" aria-label={`${label(c.name)} swatches`}>
+                {SWATCHES.map((hex) => (
+                  <button key={hex} type="button" aria-label={hex} aria-pressed={v === hex} onClick={() => set(c.name, hex)}
+                    style={{ background: hex }}
+                    className={`size-6 rounded-full border border-line2 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-tx ${v === hex ? 'ring-2 ring-tx ring-offset-2 ring-offset-bg' : ''}`} />
+                ))}
+              </div>
             </div>
           )
           return (
