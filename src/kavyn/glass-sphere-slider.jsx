@@ -11,7 +11,6 @@ import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, 
 // classes for the screen, and the orbs carry their own colours, so it works in light and dark.
 
 const SPACING = 0.3 // centre to first neighbour, as a fraction of the screen width
-const SIZE = 0.26 // centre orb diameter, as a fraction of the screen width
 const CELL = 4 // dither cell, in the 100 x 100 orb box
 const PERIOD = 200 // texture repeats every 200 units, so rolling is seamless
 
