@@ -1,6 +1,6 @@
 # kavynUI - full component index
 
-> 101 components in 12 families. Copy any file into a React + Tailwind project and ship it. Source and docs: https://kavynui.com
+> 111 components in 12 families. Copy any file into a React + Tailwind project and ship it. Source and docs: https://kavynui.com
 
 ## Sections
 
@@ -53,7 +53,7 @@
 - [Caret Rewrite](https://kavynui.com/components/caret-rewrite): Types, backspaces and retypes with a live caret. Use case: AI taglines. Install: `npx shadcn@latest add https://kavynui.com/r/caret-rewrite.json`
 - [Shimmer Text](https://kavynui.com/components/shimmer-text): A light band sweeps across muted text. Use case: "Thinking" label. Install: `npx shadcn@latest add https://kavynui.com/r/shimmer-text.json`
 - [Highlighter Sweep](https://kavynui.com/components/highlighter-sweep): A marker stroke draws under the key phrase. Use case: Blog emphasis. Install: `npx shadcn@latest add https://kavynui.com/r/highlighter-sweep.json`
-- [Odometer Figures](https://kavynui.com/components/odometer-figures): Digits roll with a mechanical overshoot. Use case: Revenue dashboard. Install: `npx shadcn@latest add https://kavynui.com/r/odometer-figures.json`
+- [Dial Counter](https://kavynui.com/components/dial-counter): Drag an arc dial and the number rolls with it. Use case: Volume, budget or rating control. Install: `npx shadcn@latest add https://kavynui.com/r/dial-counter.json`
 - [Weight Wave](https://kavynui.com/components/weight-wave): Variable-font weight ripples under the cursor. Use case: Brand headline. Install: `npx shadcn@latest add https://kavynui.com/r/weight-wave.json`
 - [Dust Letters](https://kavynui.com/components/dust-letters): A headline of dust that scatters and drifts home. Use case: Brand hero. Install: `npx shadcn@latest add https://kavynui.com/r/dust-letters.json`
 
@@ -65,10 +65,10 @@
 - [Stat Wall](https://kavynui.com/components/stat-wall): Tiles count up in a checkerboard stagger. Use case: Impact report. Install: `npx shadcn@latest add https://kavynui.com/r/stat-wall.json`
 - [Focus Grid](https://kavynui.com/components/focus-grid): Hovered cell sharpens, the rest blur back. Use case: Feature overview. Install: `npx shadcn@latest add https://kavynui.com/r/focus-grid.json`
 - [Timeline Rail](https://kavynui.com/components/timeline-rail): Events snap along a scroll rail. Use case: Changelog. Install: `npx shadcn@latest add https://kavynui.com/r/timeline-rail.json`
-- [Masonry Drift](https://kavynui.com/components/masonry-drift): Columns drift at different speeds. Use case: Portfolio. Install: `npx shadcn@latest add https://kavynui.com/r/masonry-drift.json`
 - [Device Unveil](https://kavynui.com/components/device-unveil): Device frame reveals the UI on scroll. Use case: App launch. Install: `npx shadcn@latest add https://kavynui.com/r/device-unveil.json`
 - [Tilt Pass](https://kavynui.com/components/tilt-pass): Card tilts in 3D with glare that tracks light. Use case: Membership card. Install: `npx shadcn@latest add https://kavynui.com/r/tilt-pass.json`
 - [Layer Explode](https://kavynui.com/components/layer-explode): A card that splits into its design layers in 3D. Use case: Design system page. Install: `npx shadcn@latest add https://kavynui.com/r/layer-explode.json`
+- [Company Card](https://kavynui.com/components/company-card): A business card with a settings panel for gradients and line motifs. Use case: Team page or contact card. Install: `npx shadcn@latest add https://kavynui.com/r/company-card.json`
 
 ## Social proof
 
@@ -83,11 +83,11 @@
 - [Notification Stack](https://kavynui.com/components/notif-stack): Notifications pile up; tap to fan them out. Use case: Activity inbox. Install: `npx shadcn@latest add https://kavynui.com/r/notif-stack.json`
 - [Share Sheet](https://kavynui.com/components/share-sheet): Animated share sheet with social destinations, copy confirmation, real QR download, message and compact variants. Use case: Article sharing and product links. Install: `npx shadcn@latest add https://kavynui.com/r/share-sheet.json`
 - [Terminal Replay](https://kavynui.com/components/terminal-replay): Recorded terminal session with real timing. Use case: CLI docs. Install: `npx shadcn@latest add https://kavynui.com/r/terminal-replay.json`
-- [Before / After Blade](https://kavynui.com/components/before-after-blade): Angled blade wipes between two images. Use case: Photo editor. Install: `npx shadcn@latest add https://kavynui.com/r/before-after-blade.json`
+- [Before / After Blade](https://kavynui.com/components/before-after-blade): Before/after slider: the edge bends as you drag, the photo it moves into smears with a colour split, dots spray off. Use case: Photo editor, day and night, product shots. Install: `npx shadcn@latest add https://kavynui.com/r/before-after-blade.json`
 - [Lens Loupe](https://kavynui.com/components/lens-loupe): Magnifier follows the cursor with live zoom. Use case: Product photos. Install: `npx shadcn@latest add https://kavynui.com/r/lens-loupe.json`
 - [Isometric Stack](https://kavynui.com/components/isometric-stack): App layers separate isometrically on scroll. Use case: Infra "how it works". Install: `npx shadcn@latest add https://kavynui.com/r/isometric-stack.json`
-- [Shortcut Caps](https://kavynui.com/components/shortcut-caps): Keycaps press in sequence to teach a shortcut. Use case: Docs hints. Install: `npx shadcn@latest add https://kavynui.com/r/shortcut-caps.json`
 - [Topic Bubbles](https://kavynui.com/components/topic-bubbles): Topics drop in with weight; tap to pick, drag to throw. Use case: Onboarding interests. Install: `npx shadcn@latest add https://kavynui.com/r/topic-bubbles.json`
+- [Glass Sphere Slider](https://kavynui.com/components/glass-sphere-slider): Drag a row of dithered shapes that stretch and flow like liquid. Use case: Feature picker, onboarding or landing hero. Install: `npx shadcn@latest add https://kavynui.com/r/glass-sphere-slider.json`
 
 ## Maps & data
 
@@ -100,6 +100,7 @@
 - [Request Heatmap](https://kavynui.com/components/request-heatmap): Hour by weekday grid that fills on a diagonal wave. Use case: Usage patterns. Install: `npx shadcn@latest add https://kavynui.com/r/request-heatmap.json`
 - [Cache Ring](https://kavynui.com/components/cache-ring): Donut ring and number spring to each new ratio. Use case: Cache hit ratio. Install: `npx shadcn@latest add https://kavynui.com/r/cache-ring.json`
 - [Commit Grove](https://kavynui.com/components/commit-grove): Daily contribution calendar with a green intensity scale, keyboard day navigation and expanding workspace highlights. Use case: Developer profiles and team activity. Install: `npx shadcn@latest add https://kavynui.com/r/commit-grove.json`
+- [Interactive Area Chart](https://kavynui.com/components/interactive-area-chart): Area chart with range tabs, morphing line and a scrub tooltip. Use case: Analytics dashboard. Install: `npx shadcn@latest add https://kavynui.com/r/interactive-area-chart.json`
 
 ## Loaders
 
@@ -138,4 +139,13 @@
 - [Blueprint](https://kavynui.com/components/blueprint): Drafting grid with lines drawing in. Use case: Architecture. Install: `npx shadcn@latest add https://kavynui.com/r/blueprint.json`
 - [Circuit Pulse](https://kavynui.com/components/circuit-pulse): Traces carry pulses across a board. Use case: AI infra. Install: `npx shadcn@latest add https://kavynui.com/r/circuit-pulse.json`
 - [Ink Smoke](https://kavynui.com/components/ink-smoke): Monochrome smoke drifts and folds. Use case: Luxury brand. Install: `npx shadcn@latest add https://kavynui.com/r/ink-smoke.json`
+- [Dither Field](https://kavynui.com/components/dither-field): The engine: 8 patterns, 6 dither styles, pixel size, tones, cursor modes.. Use case: Hero or section background that follows the theme. Install: `npx shadcn@latest add https://kavynui.com/r/dither-field.json`
+- [Dither Waves](https://kavynui.com/components/dither-waves): Slow dithered waves, cursor glow.. Use case: Hero or section background that follows the theme. Install: `npx shadcn@latest add https://kavynui.com/r/dither-waves.json`
+- [Dither Ripples](https://kavynui.com/components/dither-ripples): Halftone ripples, rings out of the cursor.. Use case: Hero or section background that follows the theme. Install: `npx shadcn@latest add https://kavynui.com/r/dither-ripples.json`
+- [Dither Plasma](https://kavynui.com/components/dither-plasma): Four-tone plasma that bends under the cursor.. Use case: Hero or section background that follows the theme. Install: `npx shadcn@latest add https://kavynui.com/r/dither-plasma.json`
+- [Dither Terrain](https://kavynui.com/components/dither-terrain): Contour terrain in pixels.. Use case: Hero or section background that follows the theme. Install: `npx shadcn@latest add https://kavynui.com/r/dither-terrain.json`
+- [Dither Grid](https://kavynui.com/components/dither-grid): Cell grid pulse with cursor rings.. Use case: Hero or section background that follows the theme. Install: `npx shadcn@latest add https://kavynui.com/r/dither-grid.json`
+- [Dither Rain](https://kavynui.com/components/dither-rain): Falling pixel rain, cursor pushes it.. Use case: Hero or section background that follows the theme. Install: `npx shadcn@latest add https://kavynui.com/r/dither-rain.json`
+- [Dither Vortex](https://kavynui.com/components/dither-vortex): Spinning dithered spiral.. Use case: Hero or section background that follows the theme. Install: `npx shadcn@latest add https://kavynui.com/r/dither-vortex.json`
+- [Dither Orbs](https://kavynui.com/components/dither-orbs): Halftone metaballs.. Use case: Hero or section background that follows the theme. Install: `npx shadcn@latest add https://kavynui.com/r/dither-orbs.json`
 

@@ -46,7 +46,7 @@
       "id": "interactive",
       "name": "Interactive",
       "blurb": "Things people tap, drag and open",
-      "count": 11
+      "count": 10
     },
     {
       "id": "data",
@@ -988,21 +988,6 @@
       "description": "App layers separate isometrically on scroll",
       "useCase": "Infra \"how it works\"",
       "tags": [],
-      "dependencies": [
-        "motion",
-        "react"
-      ]
-    },
-    {
-      "slug": "shortcut-caps",
-      "name": "Shortcut Caps",
-      "export": "ShortcutCaps",
-      "family": "interactive",
-      "description": "Keycaps press in sequence to teach a shortcut",
-      "useCase": "Docs hints",
-      "tags": [
-        "original"
-      ],
       "dependencies": [
         "motion",
         "react"
