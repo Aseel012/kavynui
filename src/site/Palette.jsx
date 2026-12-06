@@ -34,7 +34,7 @@ export default function Palette({ open, onClose }) {
             className="w-full max-w-lg overflow-hidden rounded-2xl border border-line2 bg-panel shadow-[0_30px_80px_rgba(0,0,0,.6)]">
             <div className="flex items-center gap-3 border-b border-line px-4">
               <svg viewBox="0 0 24 24" className="size-4 text-faint" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-              <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Search components" className="h-12 flex-1 bg-transparent text-[15px] text-tx outline-none placeholder:text-faint" />
+              <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Search components" style={{ outline: "none", boxShadow: "none" }} className="h-12 flex-1 bg-transparent text-[15px] text-tx outline-none placeholder:text-faint" />
               <kbd className="rounded border border-line2 px-1.5 font-mono text-[10px] text-faint">esc</kbd>
             </div>
             <ul className="max-h-[50vh] overflow-y-auto p-2">
