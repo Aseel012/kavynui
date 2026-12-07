@@ -1893,6 +1893,21 @@
       "deps": [
         "dither-field.tsx"
       ]
+    },
+    {
+      "slug": "bot-avatars",
+      "name": "Bot Avatars",
+      "export": "BotAvatars",
+      "family": "interactive",
+      "description": "Plush animated bots with living faces for AI agent states",
+      "useCase": "AI chat mascots and agent status",
+      "tags": [
+        "new"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-07"
     }
   ]
 }

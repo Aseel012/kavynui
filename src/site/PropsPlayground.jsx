@@ -61,6 +61,25 @@ TWEAKS['before-after-blade'] = {
   ],
 }
 
+TWEAKS['bot-avatars'] = {
+  type: { options: ['clover', 'flower', 'star', 'ghost', 'square'], hint: 'Bot body shape' },
+  state: { options: ['auto', 'default', 'working', 'sleeping'], hint: 'Auto follows the chat flow' },
+  size: { options: [32, 64, 96], hint: 'Bot size', unit: 'px' },
+  shading: { options: ['fabric', 'plastic', 'crisp', 'smooth', 'flat'], hint: 'How the body is shaded' },
+  hat: { options: ['none', 'beret', 'beanie', 'party', 'crown'], hint: 'Hat on the bot' },
+  glasses: { options: ['none', 'round', 'square', 'shades'], hint: 'Glasses on the bot' },
+  width: { hint: 'Width of the chat card', unit: 'px', min: 280, max: 720, step: 10 },
+  theme: { options: ['auto', 'light', 'dark'], hint: 'Force a theme inside the card' },
+  __looks: [
+    { name: 'Default', values: {} },
+    { name: 'Clover', values: { type: 'clover' } },
+    { name: 'Flower', values: { type: 'flower' } },
+    { name: 'Star', values: { type: 'star' } },
+    { name: 'Ghost', values: { type: 'ghost' } },
+    { name: 'Square', values: { type: 'square' } },
+  ],
+}
+
 const DITHER_CONTROLS = {
   pattern: { options: ['waves', 'ripples', 'plasma', 'terrain', 'grid', 'rain', 'vortex', 'orbs'], hint: 'What moves' },
   dither: { options: ['bayer8', 'bayer4', 'halftone', 'lines', 'noise', 'grain'], hint: 'How it turns into pixels' },
