@@ -66,9 +66,10 @@ export default function ImageTrail({ images = [], heading = 'Selected work', siz
       ref={box}
       onPointerMove={move}
       onPointerLeave={() => { last.current = null }}
+      style={{ containerType: 'inline-size' }}
       className={`relative grid h-full min-h-72 w-full touch-pan-y place-items-center overflow-hidden bg-bg ${className}`}
     >
-      <h2 className="pointer-events-none relative z-0 select-none px-6 text-center text-[clamp(2.25rem,9vw,5.5rem)] font-semibold leading-none tracking-tight text-tx">
+      <h2 className="pointer-events-none relative z-0 select-none px-6 text-center text-[clamp(1.5rem,13cqw,5.5rem)] font-semibold leading-[1.05] tracking-tight text-balance text-tx">
         {heading}
       </h2>
       {!reduced && (

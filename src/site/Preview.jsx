@@ -93,6 +93,12 @@ const DEMO_PROPS = {
   'avatar-upload': { demoSrc: '/avatars/pfp.jpg' },
 }
 
+// Props used only by the small catalog/home cards (mode 'thumb'), so tiny tiles show the idea at a glance.
+const THUMB_PROPS = {
+  'gooey-search': { autoDemo: true, limit: 3 },
+  'bot-avatars': { width: 250, size: 80, style: { minHeight: 160 } },
+}
+
 export function Loading({ label }) {
   return (
     <div className="absolute inset-0 grid place-items-center">
@@ -116,7 +122,7 @@ export function Demo({ item, page, mode = 'frame', overrides = undefined }) {
       </div>
     )
   } else if (item.layout === 'fill') {
-    body = <div className="absolute inset-0"><C {...overrides} /></div>
+    body = <div className="absolute inset-0"><C {...(mode === 'thumb' ? THUMB_PROPS[item.slug] : {})} {...overrides} /></div>
   } else if (item.family === 'blocks') {
     body = mode === 'thumb' ? <Thumb><C /></Thumb> : <C {...overrides} />
   } else if (page === 'detail' && mode === 'frame' && (GROW.has(item.slug) || item.layout === 'inline')) {
@@ -124,7 +130,7 @@ export function Demo({ item, page, mode = 'frame', overrides = undefined }) {
     // container (layout: 'inline') - a Fit here would absolute-anchor to the viewport and spill.
     body = <div className="flex justify-center px-4 py-8"><C {...(DEMO_PROPS[item.slug] || {})} {...overrides} /></div>
   } else {
-    body = <Fit wide={WIDE.has(item.slug)}><C {...(DEMO_PROPS[item.slug] || {})} {...overrides} /></Fit>
+    body = <Fit wide={WIDE.has(item.slug)}><C {...(DEMO_PROPS[item.slug] || {})} {...(mode === 'thumb' ? THUMB_PROPS[item.slug] : {})} {...overrides} /></Fit>
   }
   const inline = item.family === 'blocks' && mode !== 'thumb'
   return (

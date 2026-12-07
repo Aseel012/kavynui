@@ -12,6 +12,8 @@ export interface GooeySearchProps {
   placeholder?: string
   /** Most results shown at once. */
   limit?: number
+  /** Opens and closes by itself on a loop (for small previews). Any interaction stops it. */
+  autoDemo?: boolean
   className?: string
 }
 
@@ -23,7 +25,7 @@ const BAR = 48
 // pour out of it as one blob (an SVG goo filter merges the shapes; the text sits above, unfiltered).
 // Escape closes it, arrow keys move through the results and Enter picks one. With reduced motion
 // it opens instantly, without the blob.
-export default function GooeySearch({ items = ITEMS, onSelect, placeholder = 'Search the site', limit = 5, className = '' }: GooeySearchProps) {
+export default function GooeySearch({ items = ITEMS, onSelect, placeholder = 'Search the site', limit = 5, autoDemo = false, className = '' }: GooeySearchProps) {
   const reduced = useReducedMotion()
   const uid = useId()
   const fid = `goo-${uid.replace(/[^a-zA-Z0-9]/g, '')}`
@@ -41,7 +43,14 @@ export default function GooeySearch({ items = ITEMS, onSelect, placeholder = 'Se
   const rows = open ? Math.max(results.length, 1) : 0
   const panel = rows ? rows * ROW + 20 : 0
 
-  useEffect(() => { if (open) input.current?.focus() }, [open])
+  const touched = useRef(false)
+  useEffect(() => {
+    if (!autoDemo || reduced) return
+    const t = setInterval(() => { if (!touched.current) setOpen((o) => !o) }, 2600)
+    const first = setTimeout(() => { if (!touched.current) setOpen(true) }, 700)
+    return () => { clearInterval(t); clearTimeout(first) }
+  }, [autoDemo, reduced])
+  useEffect(() => { if (open && !autoDemo) input.current?.focus() }, [open, autoDemo])
   useEffect(() => { setActive(0) }, [q])
 
   const close = () => { setOpen(false); setQ('') }
@@ -55,8 +64,8 @@ export default function GooeySearch({ items = ITEMS, onSelect, placeholder = 'Se
   const spring = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 320, damping: 30, mass: 0.8 }
 
   return (
-    <div className={`grid h-full min-h-72 w-full place-items-start justify-center bg-bg px-4 pt-16 ${className}`}>
-      <div className="relative w-[min(420px,100%)]" style={{ height: BAR }} onKeyDown={key}>
+    <div className={`grid h-full min-h-72 w-full grid-cols-[minmax(0,1fr)] place-items-start bg-bg px-4 pt-10 ${className}`}>
+      <div className="relative w-full max-w-[420px] justify-self-center" style={{ height: BAR }} onKeyDown={key}>
         <svg aria-hidden width="0" height="0" className="absolute">
           <defs>
             <filter id={fid}>
@@ -102,7 +111,7 @@ export default function GooeySearch({ items = ITEMS, onSelect, placeholder = 'Se
             type="button"
             aria-label={open ? 'Close search' : 'Open search'}
             aria-expanded={open}
-            onClick={() => (open ? close() : setOpen(true))}
+            onClick={() => { touched.current = true; open ? close() : setOpen(true) }}
             className="absolute right-0 top-0 grid place-items-center rounded-full text-tx"
             style={{ width: BAR, height: BAR, borderRadius: 9999 }}
           >
