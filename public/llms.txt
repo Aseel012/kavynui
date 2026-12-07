@@ -1,6 +1,6 @@
 # kavynUI
 
-> kavynUI is an open-source (MIT) library of 111 animated React components and page sections, monochrome (iOS system grays) with dark and light themes, copy-paste owned. Every component ships with a live animation, a real use case and graceful fallbacks (WebGL degrades to CSS gradients, reduced-motion variants). No dependencies beyond React, Tailwind CSS and Motion.
+> kavynUI is an open-source (MIT) library of 113 animated React components and page sections, monochrome (iOS system grays) with dark and light themes, copy-paste owned. Every component ships with a live animation, a real use case and graceful fallbacks (WebGL degrades to CSS gradients, reduced-motion variants). No dependencies beyond React, Tailwind CSS and Motion.
 
 ## Pages
 
