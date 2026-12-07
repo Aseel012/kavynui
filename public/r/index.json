@@ -2269,6 +2269,76 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "gooey-search",
+      "title": "Gooey Search",
+      "type": "registry:component",
+      "description": "Round button that stretches into a search field and pours out results",
+      "dependencies": [
+        "motion@^12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/kavyn/gooey-search.tsx",
+          "type": "registry:component",
+          "target": "@components/kavyn/gooey-search.tsx",
+          "content": "'use client'\n\nimport { useEffect, useId, useMemo, useRef, useState } from 'react'\nimport { motion, useReducedMotion } from 'motion/react'\n\nexport interface GooeySearchProps {\n  /** Things the search can find. */\n  items?: string[]\n  /** Called when a result is chosen. */\n  onSelect?: (item: string) => void\n  /** Placeholder shown in the open field. */\n  placeholder?: string\n  /** Most results shown at once. */\n  limit?: number\n  className?: string\n}\n\nconst ITEMS = ['Pricing', 'Changelog', 'Documentation', 'Components', 'Templates', 'Status page', 'Contact support']\nconst ROW = 40\nconst BAR = 48\n\n// A header search that starts as a round button. Opened, it stretches into a field and the results\n// pour out of it as one blob (an SVG goo filter merges the shapes; the text sits above, unfiltered).\n// Escape closes it, arrow keys move through the results and Enter picks one. With reduced motion\n// it opens instantly, without the blob.\nexport default function GooeySearch({ items = ITEMS, onSelect, placeholder = 'Search the site', limit = 5, className = '' }: GooeySearchProps) {\n  const reduced = useReducedMotion()\n  const uid = useId()\n  const fid = `goo-${uid.replace(/[^a-zA-Z0-9]/g, '')}`\n  const input = useRef<HTMLInputElement>(null)\n  const [open, setOpen] = useState(false)\n  const [q, setQ] = useState('')\n  const [active, setActive] = useState(0)\n  const [picked, setPicked] = useState('')\n  const pool = useMemo(() => (Array.isArray(items) ? items.filter((s) => typeof s === 'string' && s) : []), [items])\n  const cap = Math.max(1, Math.min(8, Math.round(limit)))\n  const results = useMemo(() => {\n    const t = q.trim().toLowerCase()\n    return pool.filter((s) => !t || s.toLowerCase().includes(t)).slice(0, cap)\n  }, [pool, q, cap])\n  const rows = open ? Math.max(results.length, 1) : 0\n  const panel = rows ? rows * ROW + 20 : 0\n\n  useEffect(() => { if (open) input.current?.focus() }, [open])\n  useEffect(() => { setActive(0) }, [q])\n\n  const close = () => { setOpen(false); setQ('') }\n  const choose = (s: string) => { setPicked(s); onSelect?.(s); close() }\n  const key = (e: React.KeyboardEvent) => {\n    if (e.key === 'Escape') { e.preventDefault(); close() }\n    else if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, results.length - 1)) }\n    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)) }\n    else if (e.key === 'Enter' && results[active]) { e.preventDefault(); choose(results[active]) }\n  }\n  const spring = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 320, damping: 30, mass: 0.8 }\n\n  return (\n    <div className={`grid h-full min-h-72 w-full place-items-start justify-center bg-bg px-4 pt-16 ${className}`}>\n      <div className=\"relative w-[min(420px,100%)]\" style={{ height: BAR }} onKeyDown={key}>\n        <svg aria-hidden width=\"0\" height=\"0\" className=\"absolute\">\n          <defs>\n            <filter id={fid}>\n              <feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"9\" result=\"b\" />\n              <feColorMatrix in=\"b\" mode=\"matrix\" values=\"1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9\" />\n            </filter>\n          </defs>\n        </svg>\n\n        <div aria-hidden className=\"pointer-events-none absolute inset-0\" style={{ filter: reduced ? undefined : `url(#${fid})` }}>\n          <motion.div\n            initial={false}\n            animate={{ width: open ? '100%' : BAR }}\n            transition={spring}\n            className=\"absolute right-0 top-0 rounded-full bg-panel2\"\n            style={{ height: BAR }}\n          />\n          <motion.div\n            initial={false}\n            animate={{ height: panel, opacity: open ? 1 : 0 }}\n            transition={spring}\n            className=\"absolute inset-x-0 rounded-3xl bg-panel2\"\n            style={{ top: BAR - 14 }}\n          />\n        </div>\n\n        <div className=\"relative flex items-center\" style={{ height: BAR }}>\n          <input\n            ref={input}\n            value={q}\n            onChange={(e) => setQ(e.target.value)}\n            placeholder={placeholder}\n            aria-label=\"Search\"\n            role=\"combobox\"\n            aria-expanded={open}\n            aria-controls={`${fid}-list`}\n            aria-activedescendant={open && results[active] ? `${fid}-${active}` : undefined}\n            tabIndex={open ? 0 : -1}\n            className={`h-full min-w-0 flex-1 bg-transparent pl-5 pr-14 text-sm text-tx outline-none focus-visible:rounded-full placeholder:text-mute ${open ? '' : 'pointer-events-none opacity-0'}`}\n          />\n          <button\n            type=\"button\"\n            aria-label={open ? 'Close search' : 'Open search'}\n            aria-expanded={open}\n            onClick={() => (open ? close() : setOpen(true))}\n            className=\"absolute right-0 top-0 grid place-items-center rounded-full text-tx outline-none focus-visible:ring-2 focus-visible:ring-tx\"\n            style={{ width: BAR, height: BAR }}\n          >\n            <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" aria-hidden>\n              {open ? <path d=\"M6 6l12 12M18 6L6 18\" /> : <><circle cx=\"11\" cy=\"11\" r=\"6.5\" /><path d=\"M16 16l4.5 4.5\" /></>}\n            </svg>\n          </button>\n        </div>\n\n        <ul\n          id={`${fid}-list`}\n          role=\"listbox\"\n          aria-label=\"Results\"\n          className={`relative px-2 ${open ? '' : 'pointer-events-none invisible'}`}\n          style={{ marginTop: 2 }}\n        >\n          {results.length === 0 && open && <li className=\"px-4 text-sm text-mute\" style={{ height: ROW, lineHeight: `${ROW}px` }}>No matches</li>}\n          {results.map((s, i) => (\n            <li\n              key={s}\n              id={`${fid}-${i}`}\n              role=\"option\"\n              aria-selected={i === active}\n              onMouseEnter={() => setActive(i)}\n              onClick={() => choose(s)}\n              className={`cursor-pointer rounded-xl px-4 text-sm transition-colors ${i === active ? 'bg-bg/60 text-tx' : 'text-mute'}`}\n              style={{ height: ROW, lineHeight: `${ROW}px` }}\n            >\n              {s}\n            </li>\n          ))}\n        </ul>\n      </div>\n      <p className=\"sr-only\" aria-live=\"polite\">{picked ? `Selected ${picked}` : ''}</p>\n    </div>\n  )\n}\n"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-bg": "var(--bg)",
+          "color-panel": "var(--panel)",
+          "color-panel2": "var(--panel2)",
+          "color-line": "var(--line)",
+          "color-line2": "var(--line2)",
+          "color-tx": "var(--tx)",
+          "color-mute": "var(--mute)",
+          "color-faint": "var(--faint)",
+          "color-acc": "var(--acc)",
+          "color-acc-fg": "var(--acc-fg)"
+        },
+        "light": {
+          "bg": "#ffffff",
+          "panel": "#f5f5f7",
+          "panel2": "#e8e8ed",
+          "line": "#e5e5ea",
+          "line2": "#d2d2d7",
+          "tx": "#1d1d1f",
+          "mute": "#6e6e73",
+          "faint": "#a1a1a6",
+          "acc": "#1d1d1f",
+          "acc-fg": "#ffffff"
+        },
+        "dark": {
+          "bg": "#000000",
+          "panel": "#141416",
+          "panel2": "#1f1f22",
+          "line": "#262628",
+          "line2": "#3a3a3d",
+          "tx": "#f5f5f7",
+          "mute": "#a1a1a6",
+          "faint": "#6e6e73",
+          "acc": "#f5f5f7",
+          "acc-fg": "#000000"
+        }
+      },
+      "css": {
+        ".light": {
+          "--bg": "#ffffff",
+          "--panel": "#f5f5f7",
+          "--panel2": "#e8e8ed",
+          "--line": "#e5e5ea",
+          "--line2": "#d2d2d7",
+          "--tx": "#1d1d1f",
+          "--mute": "#6e6e73",
+          "--faint": "#a1a1a6",
+          "--acc": "#1d1d1f",
+          "--acc-fg": "#ffffff"
+        }
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "flip-words",
       "title": "Flip Words",
       "type": "registry:component",
@@ -5722,6 +5792,76 @@
           "type": "registry:file",
           "target": "@components/kavyn/lean-grid.jsx",
           "content": "'use client'\n\nimport { useEffect, useRef } from 'react'\n\nconst APPS = ['GitHub', 'Slack', 'Linear', 'Figma', 'Stripe', 'Notion', 'Vercel', 'Sentry', 'Postgres', 'Resend', 'Discord', 'Jira']\n\n// An integrations wall where every tile leans toward the pointer, like it is paying attention.\nexport default function LeanGrid({ items = APPS, strength = 18, className = '' }) {\n  const box = useRef(null)\n  const list = Array.isArray(items) && items.length ? items : APPS\n  useEffect(() => {\n    const el = box.current\n    if (!el) return\n    const tiles = [...el.querySelectorAll('[data-tile]')]\n    let raf = 0, px = null, py = null\n    const k = Math.min(40, Math.max(0, Number(strength) || 18))\n    const paint = () => {\n      raf = 0\n      for (const t of tiles) {\n        if (px === null) { t.style.transform = ''; t.style.setProperty('--glow', '0'); continue }\n        const r = t.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2\n        const dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy) || 1, near = Math.max(0, 1 - d / 420)\n        t.style.transform = `perspective(500px) rotateY(${(dx / d) * k * near}deg) rotateX(${(-dy / d) * k * near}deg) translateZ(${near * 14}px)`\n        t.style.setProperty('--glow', near.toFixed(2))\n      }\n    }\n    const move = (e) => { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(paint) }\n    const leave = () => { px = null; if (!raf) raf = requestAnimationFrame(paint) }\n    el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave)\n    return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave) }\n  }, [strength, list.length])\n  return (\n    <div ref={box} className={`grid h-full min-h-72 w-full place-items-center bg-bg p-6 ${className}`}>\n      <div className=\"grid w-full max-w-md grid-cols-3 gap-3 sm:grid-cols-4\">\n        {list.map((a) => (\n          <div key={a} data-tile style={{ '--glow': 0 }}\n            className=\"grid aspect-square place-items-center rounded-2xl border border-line bg-panel text-center text-[11px] text-mute transition-transform duration-200 ease-out will-change-transform [box-shadow:0_0_0_1px_rgb(from_var(--tx)_r_g_b_/_calc(var(--glow)*.5)),0_10px_30px_-10px_rgb(from_var(--tx)_r_g_b_/_calc(var(--glow)*.45))]\">\n            <div><div className=\"mx-auto mb-1.5 grid size-7 place-items-center rounded-lg bg-panel2 font-mono text-xs text-tx\">{a.slice(0, 1)}</div>{a}</div>\n          </div>\n        ))}\n      </div>\n    </div>\n  )\n}\n"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-bg": "var(--bg)",
+          "color-panel": "var(--panel)",
+          "color-panel2": "var(--panel2)",
+          "color-line": "var(--line)",
+          "color-line2": "var(--line2)",
+          "color-tx": "var(--tx)",
+          "color-mute": "var(--mute)",
+          "color-faint": "var(--faint)",
+          "color-acc": "var(--acc)",
+          "color-acc-fg": "var(--acc-fg)"
+        },
+        "light": {
+          "bg": "#ffffff",
+          "panel": "#f5f5f7",
+          "panel2": "#e8e8ed",
+          "line": "#e5e5ea",
+          "line2": "#d2d2d7",
+          "tx": "#1d1d1f",
+          "mute": "#6e6e73",
+          "faint": "#a1a1a6",
+          "acc": "#1d1d1f",
+          "acc-fg": "#ffffff"
+        },
+        "dark": {
+          "bg": "#000000",
+          "panel": "#141416",
+          "panel2": "#1f1f22",
+          "line": "#262628",
+          "line2": "#3a3a3d",
+          "tx": "#f5f5f7",
+          "mute": "#a1a1a6",
+          "faint": "#6e6e73",
+          "acc": "#f5f5f7",
+          "acc-fg": "#000000"
+        }
+      },
+      "css": {
+        ".light": {
+          "--bg": "#ffffff",
+          "--panel": "#f5f5f7",
+          "--panel2": "#e8e8ed",
+          "--line": "#e5e5ea",
+          "--line2": "#d2d2d7",
+          "--tx": "#1d1d1f",
+          "--mute": "#6e6e73",
+          "--faint": "#a1a1a6",
+          "--acc": "#1d1d1f",
+          "--acc-fg": "#ffffff"
+        }
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "image-trail",
+      "title": "Image Trail",
+      "type": "registry:component",
+      "description": "Cursor trail of cards that pop in, tilt and fade",
+      "dependencies": [
+        "motion@^12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/kavyn/image-trail.tsx",
+          "type": "registry:component",
+          "target": "@components/kavyn/image-trail.tsx",
+          "content": "'use client'\n\nimport { useCallback, useEffect, useRef, useState } from 'react'\nimport { AnimatePresence, motion, useReducedMotion } from 'motion/react'\n\nexport interface ImageTrailProps {\n  /** Image URLs for the trail. Leave empty to use built-in tinted cards (no network requests). */\n  images?: string[]\n  /** Headline behind the trail. */\n  heading?: string\n  /** Width of each card in px. */\n  size?: number\n  /** Pointer distance in px between two new cards. */\n  distance?: number\n  /** Most cards alive at once. */\n  max?: number\n  /** How long a card stays before it fades out, in ms. */\n  life?: number\n  className?: string\n}\n\ninterface Card { id: number; x: number; y: number; n: number; tilt: number }\n\n// A hero whose cursor leaves a short trail of cards that pop in, tilt and fade away.\n// Built for a portfolio or studio landing page. Touch drags leave a trail too, and with reduced\n// motion the trail is replaced by a still headline.\nexport default function ImageTrail({ images = [], heading = 'Selected work', size = 132, distance = 90, max = 8, life = 900, className = '' }: ImageTrailProps) {\n  const reduced = useReducedMotion()\n  const box = useRef<HTMLDivElement>(null)\n  const last = useRef<{ x: number; y: number } | null>(null)\n  const count = useRef(0)\n  const timers = useRef(new Set<ReturnType<typeof setTimeout>>())\n  const [cards, setCards] = useState<Card[]>([])\n  const list = Array.isArray(images) ? images.filter((s) => typeof s === 'string' && s) : []\n  const limit = Math.max(2, Math.min(24, Math.round(max)))\n  const gap = Math.max(24, distance)\n\n  useEffect(() => {\n    const live = timers.current\n    return () => { live.forEach(clearTimeout); live.clear() }\n  }, [])\n\n  const spawn = useCallback((x: number, y: number) => {\n    const id = count.current++\n    const card: Card = { id, x, y, n: id, tilt: ((id * 37) % 17) - 8 }\n    setCards((c) => [...c.slice(-(limit - 1)), card])\n    const t = setTimeout(() => {\n      timers.current.delete(t)\n      setCards((c) => c.filter((k) => k.id !== id))\n    }, Math.max(300, life))\n    timers.current.add(t)\n  }, [limit, life])\n\n  const move = (e: React.PointerEvent<HTMLDivElement>) => {\n    if (reduced || !box.current) return\n    const r = box.current.getBoundingClientRect()\n    const x = e.clientX - r.left, y = e.clientY - r.top\n    const p = last.current\n    if (p && Math.hypot(x - p.x, y - p.y) < gap) return\n    last.current = { x, y }\n    spawn(x, y)\n  }\n\n  return (\n    <div\n      ref={box}\n      onPointerMove={move}\n      onPointerLeave={() => { last.current = null }}\n      className={`relative grid h-full min-h-72 w-full touch-pan-y place-items-center overflow-hidden bg-bg ${className}`}\n    >\n      <h2 className=\"pointer-events-none relative z-0 select-none px-6 text-center text-[clamp(2.25rem,9vw,5.5rem)] font-semibold leading-none tracking-tight text-tx\">\n        {heading}\n      </h2>\n      {!reduced && (\n        <p className=\"pointer-events-none absolute bottom-4 z-0 text-xs text-mute\">Move your cursor</p>\n      )}\n      <div aria-hidden className=\"pointer-events-none absolute inset-0 z-10\">\n        <AnimatePresence>\n          {cards.map((c) => (\n            <motion.div\n              key={c.id}\n              initial={{ opacity: 0, scale: 0.6, rotate: c.tilt * 2 }}\n              animate={{ opacity: 1, scale: 1, rotate: c.tilt }}\n              exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.3 } }}\n              transition={{ type: 'spring', stiffness: 380, damping: 26 }}\n              style={{ left: c.x - size / 2, top: c.y - (size * 1.25) / 2, width: size, height: size * 1.25 }}\n              className=\"absolute overflow-hidden rounded-xl border border-line bg-panel2 shadow-lg\"\n            >\n              {list.length ? (\n                <img src={list[c.n % list.length]} alt=\"\" draggable={false} className=\"h-full w-full object-cover\" />\n              ) : (\n                <div\n                  className=\"flex h-full w-full items-end p-3 text-xs font-medium text-tx\"\n                  style={{ background: `linear-gradient(${150 + (c.n % 6) * 40}deg, color-mix(in oklab, var(--tx) ${10 + (c.n % 4) * 6}%, var(--panel)), var(--panel2))` }}\n                >\n                  {String((c.n % 99) + 1).padStart(2, '0')}\n                </div>\n              )}\n            </motion.div>\n          ))}\n        </AnimatePresence>\n      </div>\n    </div>\n  )\n}\n"
         }
       ],
       "cssVars": {

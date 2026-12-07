@@ -1,0 +1,70 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "image-trail",
+  "title": "Image Trail",
+  "type": "registry:component",
+  "description": "Cursor trail of cards that pop in, tilt and fade",
+  "dependencies": [
+    "motion@^12.43.0"
+  ],
+  "files": [
+    {
+      "path": "src/kavyn/image-trail.tsx",
+      "type": "registry:component",
+      "target": "@components/kavyn/image-trail.tsx",
+      "content": "'use client'\n\nimport { useCallback, useEffect, useRef, useState } from 'react'\nimport { AnimatePresence, motion, useReducedMotion } from 'motion/react'\n\nexport interface ImageTrailProps {\n  /** Image URLs for the trail. Leave empty to use built-in tinted cards (no network requests). */\n  images?: string[]\n  /** Headline behind the trail. */\n  heading?: string\n  /** Width of each card in px. */\n  size?: number\n  /** Pointer distance in px between two new cards. */\n  distance?: number\n  /** Most cards alive at once. */\n  max?: number\n  /** How long a card stays before it fades out, in ms. */\n  life?: number\n  className?: string\n}\n\ninterface Card { id: number; x: number; y: number; n: number; tilt: number }\n\n// A hero whose cursor leaves a short trail of cards that pop in, tilt and fade away.\n// Built for a portfolio or studio landing page. Touch drags leave a trail too, and with reduced\n// motion the trail is replaced by a still headline.\nexport default function ImageTrail({ images = [], heading = 'Selected work', size = 132, distance = 90, max = 8, life = 900, className = '' }: ImageTrailProps) {\n  const reduced = useReducedMotion()\n  const box = useRef<HTMLDivElement>(null)\n  const last = useRef<{ x: number; y: number } | null>(null)\n  const count = useRef(0)\n  const timers = useRef(new Set<ReturnType<typeof setTimeout>>())\n  const [cards, setCards] = useState<Card[]>([])\n  const list = Array.isArray(images) ? images.filter((s) => typeof s === 'string' && s) : []\n  const limit = Math.max(2, Math.min(24, Math.round(max)))\n  const gap = Math.max(24, distance)\n\n  useEffect(() => {\n    const live = timers.current\n    return () => { live.forEach(clearTimeout); live.clear() }\n  }, [])\n\n  const spawn = useCallback((x: number, y: number) => {\n    const id = count.current++\n    const card: Card = { id, x, y, n: id, tilt: ((id * 37) % 17) - 8 }\n    setCards((c) => [...c.slice(-(limit - 1)), card])\n    const t = setTimeout(() => {\n      timers.current.delete(t)\n      setCards((c) => c.filter((k) => k.id !== id))\n    }, Math.max(300, life))\n    timers.current.add(t)\n  }, [limit, life])\n\n  const move = (e: React.PointerEvent<HTMLDivElement>) => {\n    if (reduced || !box.current) return\n    const r = box.current.getBoundingClientRect()\n    const x = e.clientX - r.left, y = e.clientY - r.top\n    const p = last.current\n    if (p && Math.hypot(x - p.x, y - p.y) < gap) return\n    last.current = { x, y }\n    spawn(x, y)\n  }\n\n  return (\n    <div\n      ref={box}\n      onPointerMove={move}\n      onPointerLeave={() => { last.current = null }}\n      className={`relative grid h-full min-h-72 w-full touch-pan-y place-items-center overflow-hidden bg-bg ${className}`}\n    >\n      <h2 className=\"pointer-events-none relative z-0 select-none px-6 text-center text-[clamp(2.25rem,9vw,5.5rem)] font-semibold leading-none tracking-tight text-tx\">\n        {heading}\n      </h2>\n      {!reduced && (\n        <p className=\"pointer-events-none absolute bottom-4 z-0 text-xs text-mute\">Move your cursor</p>\n      )}\n      <div aria-hidden className=\"pointer-events-none absolute inset-0 z-10\">\n        <AnimatePresence>\n          {cards.map((c) => (\n            <motion.div\n              key={c.id}\n              initial={{ opacity: 0, scale: 0.6, rotate: c.tilt * 2 }}\n              animate={{ opacity: 1, scale: 1, rotate: c.tilt }}\n              exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.3 } }}\n              transition={{ type: 'spring', stiffness: 380, damping: 26 }}\n              style={{ left: c.x - size / 2, top: c.y - (size * 1.25) / 2, width: size, height: size * 1.25 }}\n              className=\"absolute overflow-hidden rounded-xl border border-line bg-panel2 shadow-lg\"\n            >\n              {list.length ? (\n                <img src={list[c.n % list.length]} alt=\"\" draggable={false} className=\"h-full w-full object-cover\" />\n              ) : (\n                <div\n                  className=\"flex h-full w-full items-end p-3 text-xs font-medium text-tx\"\n                  style={{ background: `linear-gradient(${150 + (c.n % 6) * 40}deg, color-mix(in oklab, var(--tx) ${10 + (c.n % 4) * 6}%, var(--panel)), var(--panel2))` }}\n                >\n                  {String((c.n % 99) + 1).padStart(2, '0')}\n                </div>\n              )}\n            </motion.div>\n          ))}\n        </AnimatePresence>\n      </div>\n    </div>\n  )\n}\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-bg": "var(--bg)",
+      "color-panel": "var(--panel)",
+      "color-panel2": "var(--panel2)",
+      "color-line": "var(--line)",
+      "color-line2": "var(--line2)",
+      "color-tx": "var(--tx)",
+      "color-mute": "var(--mute)",
+      "color-faint": "var(--faint)",
+      "color-acc": "var(--acc)",
+      "color-acc-fg": "var(--acc-fg)"
+    },
+    "light": {
+      "bg": "#ffffff",
+      "panel": "#f5f5f7",
+      "panel2": "#e8e8ed",
+      "line": "#e5e5ea",
+      "line2": "#d2d2d7",
+      "tx": "#1d1d1f",
+      "mute": "#6e6e73",
+      "faint": "#a1a1a6",
+      "acc": "#1d1d1f",
+      "acc-fg": "#ffffff"
+    },
+    "dark": {
+      "bg": "#000000",
+      "panel": "#141416",
+      "panel2": "#1f1f22",
+      "line": "#262628",
+      "line2": "#3a3a3d",
+      "tx": "#f5f5f7",
+      "mute": "#a1a1a6",
+      "faint": "#6e6e73",
+      "acc": "#f5f5f7",
+      "acc-fg": "#000000"
+    }
+  },
+  "css": {
+    ".light": {
+      "--bg": "#ffffff",
+      "--panel": "#f5f5f7",
+      "--panel2": "#e8e8ed",
+      "--line": "#e5e5ea",
+      "--line2": "#d2d2d7",
+      "--tx": "#1d1d1f",
+      "--mute": "#6e6e73",
+      "--faint": "#a1a1a6",
+      "--acc": "#1d1d1f",
+      "--acc-fg": "#ffffff"
+    }
+  }
+}

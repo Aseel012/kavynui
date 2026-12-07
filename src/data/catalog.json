@@ -22,7 +22,7 @@
       "id": "nav",
       "name": "Navigation",
       "blurb": "Headers, menus, tabs and steps",
-      "count": 11
+      "count": 12
     },
     {
       "id": "type",
@@ -64,7 +64,7 @@
       "id": "scroll",
       "name": "Scroll & cursor",
       "blurb": "Stories that move as people read",
-      "count": 7
+      "count": 8
     },
     {
       "id": "bg",
@@ -581,6 +581,24 @@
         "motion",
         "react"
       ]
+    },
+    {
+      "slug": "gooey-search",
+      "name": "Gooey Search",
+      "export": "GooeySearch",
+      "family": "nav",
+      "description": "Round button that stretches into a search field and pours out results",
+      "useCase": "Header search that opens from a button",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-12-07"
     },
     {
       "slug": "flip-words",
@@ -1345,6 +1363,25 @@
       "dependencies": [
         "react"
       ]
+    },
+    {
+      "slug": "image-trail",
+      "name": "Image Trail",
+      "export": "ImageTrail",
+      "family": "scroll",
+      "description": "Cursor trail of cards that pop in, tilt and fade",
+      "useCase": "Portfolio hero that follows the cursor",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-12-07",
+      "layout": "fill"
     },
     {
       "slug": "shader-silk",

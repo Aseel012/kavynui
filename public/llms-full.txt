@@ -1,6 +1,6 @@
 # kavynUI - full component index
 
-> 111 components in 12 families. Copy any file into a React + Tailwind project and ship it. Source and docs: https://kavynui.com
+> 113 components in 12 families. Copy any file into a React + Tailwind project and ship it. Source and docs: https://kavynui.com
 
 ## Sections
 
@@ -45,6 +45,7 @@
 - [Flow Chips](https://kavynui.com/components/flow-chips): Filter chips reorder with FLIP motion. Use case: Store filters. Install: `npx shadcn@latest add https://kavynui.com/r/flow-chips.json`
 - [Stepper Morph](https://kavynui.com/components/stepper-morph): Step line morphs into a check. Use case: Onboarding. Install: `npx shadcn@latest add https://kavynui.com/r/stepper-morph.json`
 - [Workspace Shuffle](https://kavynui.com/components/workspace-shuffle): Workspaces slide in as a card stack. Use case: SaaS switcher. Install: `npx shadcn@latest add https://kavynui.com/r/workspace-shuffle.json`
+- [Gooey Search](https://kavynui.com/components/gooey-search): Round button that stretches into a search field and pours out results. Use case: Header search that opens from a button. Install: `npx shadcn@latest add https://kavynui.com/r/gooey-search.json`
 
 ## Text
 
@@ -118,6 +119,7 @@
 - [Reading Meter](https://kavynui.com/components/reading-meter): Top progress bar and a ring with minutes left. Use case: Blog post. Install: `npx shadcn@latest add https://kavynui.com/r/reading-meter.json`
 - [Snap Cursor](https://kavynui.com/components/snap-cursor): A custom cursor that wraps whatever link you hover. Use case: Agency header. Install: `npx shadcn@latest add https://kavynui.com/r/snap-cursor.json`
 - [Lean Grid](https://kavynui.com/components/lean-grid): Tiles that lean toward the pointer in 3D. Use case: Integrations wall. Install: `npx shadcn@latest add https://kavynui.com/r/lean-grid.json`
+- [Image Trail](https://kavynui.com/components/image-trail): Cursor trail of cards that pop in, tilt and fade. Use case: Portfolio hero that follows the cursor. Install: `npx shadcn@latest add https://kavynui.com/r/image-trail.json`
 
 ## Backgrounds
 
