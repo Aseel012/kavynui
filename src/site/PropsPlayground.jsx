@@ -37,6 +37,14 @@ const TWEAKS = {
   },
 }
 
+TWEAKS['pricing-lift'] = {
+  featured: { hint: 'Which card is lifted and tinted', min: 0, max: 3, step: 1 },
+  badge: { hint: 'Pill on the featured card', max: 24 },
+  currency: { hint: 'Symbol or code before the price, like $, ₹ or USD. Digits are ignored.', max: 6, strip: /[\d\s]/g, snap: '$' },
+  motion: { hint: 'Card lift, chevron and the mount stagger' },
+  __usage: { comment: 'currency is a symbol or code only, like $, ₹ or USD, never the amount' },
+}
+
 TWEAKS['before-after-blade'] = {
   scene: { options: ['europe', 'asia', 'americas'], hint: 'Which pair of photos' },
   before: { hint: 'Photo on the left, a path like /compare/day.jpg (empty = the scene)', max: 120 },
@@ -119,7 +127,7 @@ export function controlsFor(props, slug) {
     if (t) {
       const d = p.type === 'string' ? unquote(p.default) : Number(p.default)
       if (d === null || (p.type === 'number' && !Number.isFinite(d))) return []
-      const base = { ...p, initial: d, hint: t.hint, unit: t.unit }
+      const base = { ...p, initial: d, hint: t.hint, unit: t.unit, strip: t.strip, snap: t.snap }
       if (t.options) return [{ ...base, kind: 'select', options: t.options }]
       if (p.type === 'number') return [{ ...base, kind: 'number', min: t.min, max: t.max, step: t.step || 1 }]
       return [{ ...base, kind: 'text', max: t.max || MAX_TEXT }]
@@ -155,12 +163,13 @@ export function changed(controls, values) {
 const attr = (name, v) => (typeof v === 'string' ? `${name}=${JSON.stringify(v)}` : typeof v === 'boolean' && v ? name : `${name}={${String(v)}}`)
 
 /** <Export prop={value} /> for the usage block, with only changed props. */
-export function usageCode(item, props) {
+export function usageCode(item, props, slug = item.slug) {
   const parts = Object.entries(props).map(([k, v]) => attr(k, v))
   const tag = parts.length === 0 ? `<${item.export} />`
     : parts.join(' ').length < 50 ? `<${item.export} ${parts.join(' ')} />`
       : `<${item.export}\n      ${parts.join('\n      ')}\n    />`
-  return `import ${item.export} from '@/components/kavyn/${item.slug}'\n\nexport default function Page() {\n  return (\n    ${tag}\n  )\n}`
+  const note = TWEAKS[slug]?.__usage?.comment
+  return `import ${item.export} from '@/components/kavyn/${item.slug}'\n\nexport default function Page() {\n  return (\n${note ? `    // ${note}\n` : ''}    ${tag}\n  )\n}`
 }
 
 const SWATCHES = ['#ff5ea8', '#ff6b3d', '#ffb020', '#2bd4a0', '#4da3ff', '#7c5cff', '#f4f4f6', '#17171c']
@@ -256,7 +265,17 @@ export default function PropsPlayground({ controls, values, onChange, onReset, l
           return (
             <div key={c.name} className="text-[13px] text-mute">
               <label htmlFor={id} className="mb-1.5 block">{label(c.name)}</label>
-              <input id={id} type="text" value={v} maxLength={c.max} onChange={(e) => set(c.name, e.target.value.slice(0, c.max))}
+              <input id={id} type="text" value={v} maxLength={c.max} onChange={(e) => {
+                let next = c.strip ? e.target.value.replace(c.strip, '') : e.target.value
+                next = next.slice(0, c.max)
+                // An emptied field snaps back straight away, and the snapped value is selected so typing replaces it.
+                if (!next && c.snap) {
+                  set(c.name, c.snap)
+                  requestAnimationFrame(() => document.getElementById(id)?.select())
+                  return
+                }
+                set(c.name, next)
+              }}
                 className="h-8 w-full rounded-lg bg-panel2 px-2.5 text-[13px] text-tx outline-none focus-visible:ring-2 focus-visible:ring-tx" />
               <Hint c={c} />
             </div>

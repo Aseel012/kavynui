@@ -132,11 +132,11 @@
       }
     },
     {
-      "slug": "pricing-morph",
-      "name": "Pricing Morph",
-      "export": "PricingMorph",
+      "slug": "pricing-lift",
+      "name": "Pricing Lift",
+      "export": "PricingLift",
       "family": "blocks",
-      "description": "Plan cards reshape when billing changes",
+      "description": "Neutral plan cards in Figtree; the hovered card lifts and an ordered-dither wash drifts across it",
       "useCase": "SaaS pricing",
       "tags": [
         "original"
@@ -148,7 +148,10 @@
       "kit": {
         "role": "Pricing",
         "on": true
-      }
+      },
+      "deps": [
+        "dither-wash.tsx"
+      ]
     },
     {
       "slug": "faq-accordion",
