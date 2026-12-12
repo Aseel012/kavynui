@@ -139,12 +139,15 @@
       "description": "Neutral plan cards in Figtree; the hovered card lifts and an ordered-dither wash drifts across it",
       "useCase": "SaaS pricing",
       "tags": [
+        "new",
         "original"
       ],
       "dependencies": [
         "motion",
         "react"
       ],
+      "lang": "tsx",
+      "added": "2026-12-12",
       "kit": {
         "role": "Pricing",
         "on": true

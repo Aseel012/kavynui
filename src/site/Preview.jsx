@@ -48,21 +48,24 @@ function Thumb({ children, width = 680 }) {
     if (!ref.current) return
     const calc = () => {
       if (!ref.current || !inner.current) return
-      const kid = inner.current.firstElementChild
-      const kh = kid ? kid.offsetHeight : 0
-      if (!kh) return
       const w = ref.current.clientWidth, h = ref.current.clientHeight
+      if (!w) return
+      const kid = inner.current.firstElementChild
       // Fit the card width exactly - never upscale, so no text is ever cropped off the sides.
       // Short blocks center vertically; tall blocks crop at the bottom edge only.
+      // A demo that is still loading has no height yet: scale by width anyway, or the tile stays
+      // hidden for good, because nothing about it resizes once the demo has mounted.
       const s = w / width
-      const y = Math.max(0, (h - kh * s) / 2)
+      const kh = kid ? kid.offsetHeight : 0
+      const y = kh ? Math.max(0, (h - kh * s) / 2) : 0
       setFit((o) => (Math.abs(o.s - s) < 0.005 && Math.abs(o.y - y) < 1 ? o : { s, y }))
     }
     calc()
     if (typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(calc)
     ro.observe(ref.current)
-    if (inner.current && inner.current.firstElementChild) ro.observe(inner.current.firstElementChild)
+    // The inner box grows when a lazily loaded demo finally mounts, which is the recalculation that matters.
+    ro.observe(inner.current)
     return () => ro.disconnect()
   }, [width])
   return (
@@ -79,6 +82,9 @@ function Thumb({ children, width = 680 }) {
 }
 
 const WIDE = new Set(['review-rail', 'traffic-map'])
+// Tiles rendered wider than the 680 default, so a component that needs room to show its real layout
+// (a three-column pricing row stacks below 730px of its own width) still reads in a small card.
+const THUMB_WIDTH = { 'pricing-lift': 1040 }
 // Grows downward at natural size on the detail page instead of being Fit-scaled into the fixed pane.
 export const GROW = new Set(['dropzone'])
 
@@ -124,7 +130,7 @@ export function Demo({ item, page, mode = 'frame', overrides = undefined }) {
   } else if (item.layout === 'fill') {
     body = <div className="absolute inset-0"><C {...(mode === 'thumb' ? THUMB_PROPS[item.slug] : {})} {...overrides} /></div>
   } else if (item.family === 'blocks') {
-    body = mode === 'thumb' ? <Thumb><C /></Thumb> : <C {...overrides} />
+    body = mode === 'thumb' ? <Thumb width={THUMB_WIDTH[item.slug] ?? 680}><C /></Thumb> : <C {...overrides} />
   } else if (page === 'detail' && mode === 'frame' && (GROW.has(item.slug) || item.layout === 'inline')) {
     // Detail page renders these in a natural-size, growing pane (GROW members) or an in-flow
     // container (layout: 'inline') - a Fit here would absolute-anchor to the viewport and spill.
