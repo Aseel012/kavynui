@@ -1,6 +1,6 @@
 # kavynUI - full component index
 
-> 114 components in 12 families. Copy any file into a React + Tailwind project and ship it. Source and docs: https://kavynui.com
+> 113 components in 12 families. Copy any file into a React + Tailwind project and ship it. Source and docs: https://kavynui.com
 
 ## Sections
 
@@ -139,7 +139,6 @@
 - [Topo Lines](https://kavynui.com/components/topo-lines): Contour lines of a slowly shifting terrain. Use case: Outdoor brand. Install: `npx shadcn@latest add https://kavynui.com/r/topo-lines.json`
 - [Halftone Tide](https://kavynui.com/components/halftone-tide): Print-style halftone dots swelling like a tide. Use case: Editorial hero. Install: `npx shadcn@latest add https://kavynui.com/r/halftone-tide.json`
 - [Grain Leak](https://kavynui.com/components/grain-leak): Film grain with a slow light leak. Use case: Agency site. Install: `npx shadcn@latest add https://kavynui.com/r/grain-leak.json`
-- [Blueprint](https://kavynui.com/components/blueprint): Drafting grid with lines drawing in. Use case: Architecture. Install: `npx shadcn@latest add https://kavynui.com/r/blueprint.json`
 - [Circuit Pulse](https://kavynui.com/components/circuit-pulse): Traces carry pulses across a board. Use case: AI infra. Install: `npx shadcn@latest add https://kavynui.com/r/circuit-pulse.json`
 - [Ink Smoke](https://kavynui.com/components/ink-smoke): Monochrome smoke drifts and folds. Use case: Luxury brand. Install: `npx shadcn@latest add https://kavynui.com/r/ink-smoke.json`
 - [Dither Field](https://kavynui.com/components/dither-field): The engine: 8 patterns, 6 dither styles, pixel size, tones, cursor modes.. Use case: Hero or section background that follows the theme. Install: `npx shadcn@latest add https://kavynui.com/r/dither-field.json`

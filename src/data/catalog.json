@@ -46,7 +46,7 @@
       "id": "interactive",
       "name": "Interactive",
       "blurb": "Things people tap, drag and open",
-      "count": 10
+      "count": 11
     },
     {
       "id": "data",
@@ -70,7 +70,7 @@
       "id": "bg",
       "name": "Backgrounds",
       "blurb": "Theme-aware shaders and canvases behind content",
-      "count": 27
+      "count": 26
     }
   ],
   "components": [
@@ -1664,19 +1664,6 @@
       "family": "bg",
       "description": "Film grain with a slow light leak",
       "useCase": "Agency site",
-      "tags": [],
-      "dependencies": [
-        "motion",
-        "react"
-      ]
-    },
-    {
-      "slug": "blueprint",
-      "name": "Blueprint",
-      "export": "Blueprint",
-      "family": "bg",
-      "description": "Drafting grid with lines drawing in",
-      "useCase": "Architecture",
       "tags": [],
       "dependencies": [
         "motion",
