@@ -60,7 +60,7 @@ describe('catalog integrity', () => {
     const order = data.components.filter((c) => c.family === 'blocks').map((c) => c.slug)
     expect(order.indexOf('product-hero')).toBe(0)
     expect(order.indexOf('wordmark-footer')).toBeGreaterThan(order.indexOf('faq-accordion'))
-    expect(order).toContain('pricing-morph')
+    expect(order).toContain('pricing-lift')
   })
 })
 
