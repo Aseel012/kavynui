@@ -161,7 +161,7 @@
       "name": "FAQ Accordion",
       "export": "FaqAccordion",
       "family": "blocks",
-      "description": "One-open-at-a-time questions with a plus that becomes a minus",
+      "description": "Grouped questions where the open one gets dashed rules that fade at both ends",
       "useCase": "Pricing page FAQ",
       "tags": [
         "original"

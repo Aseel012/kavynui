@@ -289,7 +289,7 @@
       "name": "faq-accordion",
       "title": "FAQ Accordion",
       "type": "registry:block",
-      "description": "One-open-at-a-time questions with a plus that becomes a minus",
+      "description": "Grouped questions where the open one gets dashed rules that fade at both ends",
       "dependencies": [
         "motion@^12.43.0"
       ],
