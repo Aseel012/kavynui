@@ -46,7 +46,7 @@
       "id": "interactive",
       "name": "Interactive",
       "blurb": "Things people tap, drag and open",
-      "count": 11
+      "count": 10
     },
     {
       "id": "data",
@@ -991,19 +991,6 @@
         "react"
       ],
       "added": "2026-12-04"
-    },
-    {
-      "slug": "lens-loupe",
-      "name": "Lens Loupe",
-      "export": "LensLoupe",
-      "family": "interactive",
-      "description": "Magnifier follows the cursor with live zoom",
-      "useCase": "Product photos",
-      "tags": [],
-      "dependencies": [
-        "motion",
-        "react"
-      ]
     },
     {
       "slug": "isometric-stack",

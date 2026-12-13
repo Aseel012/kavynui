@@ -1,6 +1,6 @@
 # kavynUI - full component index
 
-> 113 components in 12 families. Copy any file into a React + Tailwind project and ship it. Source and docs: https://kavynui.com
+> 112 components in 12 families. Copy any file into a React + Tailwind project and ship it. Source and docs: https://kavynui.com
 
 ## Sections
 
@@ -85,7 +85,6 @@
 - [Share Sheet](https://kavynui.com/components/share-sheet): Animated share sheet with social destinations, copy confirmation, real QR download, message and compact variants. Use case: Article sharing and product links. Install: `npx shadcn@latest add https://kavynui.com/r/share-sheet.json`
 - [Terminal Replay](https://kavynui.com/components/terminal-replay): Recorded terminal session with real timing. Use case: CLI docs. Install: `npx shadcn@latest add https://kavynui.com/r/terminal-replay.json`
 - [Before / After Blade](https://kavynui.com/components/before-after-blade): Before/after slider: the edge bends as you drag, the photo it moves into smears with a colour split, dots spray off. Use case: Photo editor, day and night, product shots. Install: `npx shadcn@latest add https://kavynui.com/r/before-after-blade.json`
-- [Lens Loupe](https://kavynui.com/components/lens-loupe): Magnifier follows the cursor with live zoom. Use case: Product photos. Install: `npx shadcn@latest add https://kavynui.com/r/lens-loupe.json`
 - [Isometric Stack](https://kavynui.com/components/isometric-stack): App layers separate isometrically on scroll. Use case: Infra "how it works". Install: `npx shadcn@latest add https://kavynui.com/r/isometric-stack.json`
 - [Topic Bubbles](https://kavynui.com/components/topic-bubbles): Topics drop in with weight; tap to pick, drag to throw. Use case: Onboarding interests. Install: `npx shadcn@latest add https://kavynui.com/r/topic-bubbles.json`
 - [Glass Sphere Slider](https://kavynui.com/components/glass-sphere-slider): Drag a row of dithered shapes that stretch and flow like liquid. Use case: Feature picker, onboarding or landing hero. Install: `npx shadcn@latest add https://kavynui.com/r/glass-sphere-slider.json`
