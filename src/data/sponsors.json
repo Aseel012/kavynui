@@ -1,6 +1,7 @@
 {
   "slots": 6,
   "sponsors": [
-    { "name": "Second Mind", "url": "https://secondmind.ae/", "logo": "/sponsors/secondmind.svg" }
+    { "name": "Second Mind", "url": "https://secondmind.ae/", "logo": "/sponsors/secondmind.svg" },
+    { "name": "hiredoor", "url": "https://hiredoor.tech/", "logo": "/sponsors/hiredoor.svg" }
   ]
 }

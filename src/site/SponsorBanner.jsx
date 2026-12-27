@@ -3,12 +3,12 @@
 import { useState } from 'react'
 
 const SPONSOR = {
-  name: 'Second Mind',
-  url: 'https://secondmind.ae/',
-  logo: '/sponsors/secondmind.svg',
+  name: 'hiredoor',
+  url: 'https://hiredoor.tech/',
+  logo: '/sponsors/HireDoor-Profile.png',
 }
 
-export default function SponsorBanner() {
+export default function SponsorBanner() { 
   const [hidden, setHidden] = useState(false)
   if (hidden) return null
 
