@@ -52,7 +52,7 @@
       "id": "data",
       "name": "Maps & data",
       "blurb": "Dashboards, maps and live metrics",
-      "count": 10
+      "count": 11
     },
     {
       "id": "loaders",
@@ -1103,6 +1103,30 @@
       ]
     },
     {
+      "slug": "choropleth-explorer",
+      "name": "Choropleth Explorer",
+      "export": "ChoroplethExplorer",
+      "family": "data",
+      "description": "Compare wind, solar and hydro shares across Europe with a zoomable map and searchable country rankings",
+      "useCase": "European energy atlas",
+      "tags": [
+        "new",
+        "featured",
+        "map",
+        "geography",
+        "analytics"
+      ],
+      "added": "2026-12-28",
+      "layout": "inline",
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "deps": [
+        "choropleth-europe.js"
+      ]
+    },
+    {
       "slug": "region-bars",
       "name": "Region Bars",
       "export": "RegionBars",
@@ -1110,8 +1134,7 @@
       "description": "Top countries by traffic, re-ranking as shares shift",
       "useCase": "Traffic breakdown",
       "tags": [
-        "original",
-        "featured"
+        "original"
       ],
       "dependencies": [
         "motion",

@@ -101,6 +101,7 @@ const DEMO_PROPS = {
 
 // Props used only by the small catalog/home cards (mode 'thumb'), so tiny tiles show the idea at a glance.
 const THUMB_PROPS = {
+  'choropleth-explorer': { compact: true },
   'gooey-search': { autoDemo: true, limit: 3 },
   'bot-avatars': { width: 250, size: 80, style: { minHeight: 160 } },
 }
@@ -136,7 +137,7 @@ export function Demo({ item, page, mode = 'frame', overrides = undefined }) {
     // container (layout: 'inline') - a Fit here would absolute-anchor to the viewport and spill.
     body = <div className="flex justify-center px-4 py-8"><C {...(DEMO_PROPS[item.slug] || {})} {...overrides} /></div>
   } else {
-    body = <Fit wide={WIDE.has(item.slug)}><C {...(DEMO_PROPS[item.slug] || {})} {...(mode === 'thumb' ? THUMB_PROPS[item.slug] : {})} {...overrides} /></Fit>
+    body = <Fit wide={WIDE.has(item.slug)}><C {...(DEMO_PROPS[item.slug] || {})} {...(mode === 'thumb' || (page === 'home' && item.slug === 'choropleth-explorer') ? THUMB_PROPS[item.slug] : {})} {...overrides} /></Fit>
   }
   const inline = item.family === 'blocks' && mode !== 'thumb'
   return (
