@@ -2,18 +2,156 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode, type PointerEvent } from 'react'
 
-const palette = [
-  { label: 'Chalk', value: '#fffaf0' },
-  { label: 'Coral', value: '#ff5936' },
-  { label: 'Saffron', value: '#ffbf31' },
-  { label: 'Iris', value: '#a787fa' },
-  { label: 'Jade', value: '#26ac84' },
-]
+type HSV = { h: number; s: number; v: number }
+function toHex({ h, s, v }: HSV) {
+  const byte = (n: number) => {
+    const k = (n + h / 60) % 6
+    return Math.round(255 * v * (1 - s * Math.max(0, Math.min(k, 4 - k, 1))))
+      .toString(16)
+      .padStart(2, '0')
+  }
+  return '#' + byte(5) + byte(3) + byte(1)
+}
+function fromHex(hex: string): HSV {
+  let raw = hex.replace(/^#/, '')
+  if (raw.length === 3)
+    raw = raw
+      .split('')
+      .map((x) => x + x)
+      .join('')
+  if (!/^[\da-f]{6}$/i.test(raw)) raw = 'ffdc58'
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(raw.slice(i, i + 2), 16) / 255)
+  const v = Math.max(r, g, b),
+    d = v - Math.min(r, g, b)
+  const hue = !d ? 0 : v === r ? (g - b) / d : v === g ? 2 + (b - r) / d : 4 + (r - g) / d
+  return { h: (hue * 60 + 360) % 360, s: v ? d / v : 0, v }
+}
+const spectrum = Array.from({ length: 180 }, (_, i) => {
+  const a = (i * Math.PI) / 90
+  return { x: 100 + 84 * Math.cos(a), y: 100 + 84 * Math.sin(a), fill: toHex({ h: 2 * i, s: 1, v: 1 }) }
+})
+function Lens({ ink, onPick }: { ink: string; onPick: (value: string) => void }) {
+  const id = useId().replace(/:/g, '')
+  const [last, remember] = useState(() => fromHex(ink))
+  const hsv = toHex(last) === ink.toLowerCase() ? last : fromHex(ink)
+  const { h, s, v } = hsv
+  const held = useRef<{ id: number; part: 'hue' | 'shade' } | null>(null)
+  function update(next: HSV) {
+    remember(next)
+    onPick(toHex(next))
+  }
+  function drag(e: PointerEvent<SVGRectElement>) {
+    if (held.current?.id !== e.pointerId) return
+    const box = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - box.left) * 200) / box.width,
+      y = ((e.clientY - box.top) * 200) / box.height
+    if (held.current.part === 'hue')
+      update({ ...hsv, h: ((Math.atan2(y - 100, x - 100) * 180) / Math.PI + 360) % 360 })
+    else update({ ...hsv, s: clamp((x - 50) / 100, 0, 1), v: clamp((150 - y) / 100, 0, 1) })
+  }
+  function release(e: PointerEvent<SVGRectElement>) {
+    if (held.current?.id === e.pointerId) held.current = null
+  }
+  return (
+    <g className="ic-lens">
+      <defs>
+        <linearGradient id={id + 'w'}>
+          <stop stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={id + 'b'} x2="0" y2="1">
+          <stop stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+      </defs>
+      <circle cx="100" cy="102" r="99" fill="#000" opacity=".2" />
+      <circle cx="100" cy="100" r="98" fill="#18191c" stroke="#ffffff" strokeOpacity=".3" />
+      {spectrum.map(({ x, y, fill }, i) => (
+        <circle key={i} cx={x} cy={y} r="7" fill={fill} />
+      ))}
+      <g
+        transform={
+          'translate(' +
+          (100 + 84 * Math.cos((h * Math.PI) / 180)) +
+          ' ' +
+          (100 + 84 * Math.sin((h * Math.PI) / 180)) +
+          ')'
+        }
+      >
+        <circle r="9.5" stroke="#161619" strokeWidth="1.5" fill={toHex({ h, s: 1, v: 1 })} />
+        <circle r="7.8" fill="none" stroke="#fff" strokeWidth="2.7" />
+      </g>
+      {['h', 's', 'v'].map((key, i) => (
+        <g
+          key={key}
+          className="ic-slider"
+          role="slider"
+          tabIndex={0}
+          aria-label={['Hue', 'Saturation', 'Brightness'][i]}
+          aria-valuemin={0}
+          aria-valuemax={i ? 100 : 359}
+          aria-valuenow={i ? Math.round((i === 1 ? s : v) * 100) : Math.floor(h)}
+          onKeyDown={(e) => {
+            const delta = ['ArrowUp', 'ArrowRight'].includes(e.key)
+              ? 1
+              : ['ArrowDown', 'ArrowLeft'].includes(e.key)
+              ? -1
+              : 0
+            if (!delta && !['Home', 'End'].includes(e.key)) return
+            e.preventDefault()
+            const max = i ? 100 : 359,
+              old = i ? (i === 1 ? s : v) * 100 : h
+            const next =
+              e.key === 'Home' ? 0 : e.key === 'End' ? max : clamp(old + delta * (e.shiftKey ? 10 : 1), 0, max)
+            update({ ...hsv, [key]: next / (i ? 100 : 1) })
+          }}
+        >
+          <rect
+            x="50"
+            y="50"
+            width="100"
+            height="100"
+            rx="10"
+            fill={i ? 'url(#' + id + (i === 1 ? 'w' : 'b') + ')' : toHex({ h, s: 1, v: 1 })}
+          />
+        </g>
+      ))}
+      <circle cx={50 + s * 100} cy={150 - v * 100} r="7" fill={toHex(hsv)} stroke="#161619" strokeWidth="4" />
+      <circle cx={50 + s * 100} cy={150 - v * 100} r="7" fill="none" stroke="white" strokeWidth="2" />
+      <rect
+        aria-label="Color wheel"
+        x="0"
+        y="0"
+        width="200"
+        height="200"
+        rx="99"
+        fill="transparent"
+        style={{ touchAction: 'none', cursor: 'crosshair' }}
+        onPointerDown={(e) => {
+          if (e.button !== 0 || held.current) return
+          const box = e.currentTarget.getBoundingClientRect()
+          const x = ((e.clientX - box.left) * 200) / box.width - 100,
+            y = ((e.clientY - box.top) * 200) / box.height - 100
+          const shade = Math.abs(x) <= 54 && Math.abs(y) <= 54
+          if (!shade && Math.hypot(x, y) < 69) return
+          held.current = { id: e.pointerId, part: shade ? 'shade' : 'hue' }
+          e.currentTarget.setPointerCapture(e.pointerId)
+          drag(e)
+        }}
+        onPointerMove={drag}
+        onPointerCancel={release}
+        onLostPointerCapture={release}
+        onPointerUp={release}
+      />
+    </g>
+  )
+}
+
 const icons = {
   Pen: 'M4 20l4.5-1 11-11a2.9 2.9 0 0 0-4-4l-11 11zM13 6.5l4 4M4.5 15l4 4',
   Circle: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
   Done: 'M4 12l5 5L20 6',
-  Arrow: 'M4 20 19 5M7 5h12v12',
+  Arrow: 'M3 18Q5 5 20 8M14 2l6 6-7 5',
   Eraser: 'M10 20H8l-5-5q-1-1 0-2L13 3q1-1 2 0l6 6q1 1 0 2l-9 9zm-3-11 9 8M11 20h10',
   Undo: 'M9 4l-6 6 6 6M4 10h10c9 0 9 10 1 10h-2',
   Redo: 'M15 4l6 6-6 6m5-6H10c-9 0-9 10-1 10h2',
@@ -25,7 +163,7 @@ type Mark = { d: string; ink: string; width: number; erase?: boolean }
 type Props = {
   size?: number
   color?: string
-  colors?: typeof palette
+  colors?: { label: string; value: string }[]
   onSizeChange?: (n: number) => void
   onColorChange?: (c: string) => void
   swing?: number
@@ -119,15 +257,18 @@ function Icon({ name }: { name: keyof typeof icons }) {
   )
 }
 const alps: Mark[] = [
-  { ink: '#ff5936', width: 4.6, d: 'M241 89C206 81 162 104 164 137C166 190 281 174 277 128C274 91 221 80 194 99' },
-  { ink: '#fffdf2', width: 2.8, d: 'M96 77Q139 67 159 107M145 103L160 109L160 94' },
-  {
-    ink: '#fffdf2',
-    width: 2.6,
-    d: 'M47 48L45 69C49 56 57 52 54 66M59 62C70 60 65 51 60 58Q54 72 68 62M71 54L70 63Q72 55 78 53M81 58C92 53 84 48 81 55Q77 67 89 58M96 41L93 53M92 58L92 59',
-  },
+  { ink: '#ffdc58', width: 3.5, d: 'M62 118Q93 58 167 115M151 116L167 115L163 99' },
+  { ink: '#ffdc58', width: 2.8, d: 'M195 90l-5 -9M204 87l1 -10M212 88l5 -7' },
 ]
-function shape(tool: Tool, x: number, y: number, a: number, b: number) {
+function shape(
+  tool: Tool,
+  x: number,
+  y: number,
+  a: number,
+  b: number,
+  samples: [number, number][],
+  width: number
+) {
   const dx = a - x,
     dy = b - y,
     start = 'M' + x + ' ' + y
@@ -135,10 +276,27 @@ function shape(tool: Tool, x: number, y: number, a: number, b: number) {
     const r = Math.max(0.1, Math.hypot(dx, dy) / 2)
     return start + 'A' + r + ' ' + r + ' 0 1 0 ' + a + ' ' + b + 'A' + r + ' ' + r + ' 0 1 0 ' + x + ' ' + y
   }
-  const theta = Math.atan2(dy, dx),
-    l = Math.min(17, Math.hypot(dx, dy) * 0.4)
-  const tip = (offset: number) => 'l' + -l * Math.cos(theta + offset) + ' ' + -l * Math.sin(theta + offset)
-  return start + 'L' + a + ' ' + b + tip(0.55) + 'M' + a + ' ' + b + tip(-0.55)
+  // Fit a quadratic to the drag's midpoint. Ignore small hand tremors.
+  const length = Math.hypot(dx, dy) || 1
+  const nx = -dy / length,
+    ny = dx / length
+  let sum = 0,
+    weight = 0
+  for (const [px, py] of samples) {
+    const t = ((px - x) * dx + (py - y) * dy) / (length * length)
+    if (t < 0.1 || t > 0.9) continue
+    const k = 2 * t * (1 - t)
+    sum += k * ((px - x) * nx + (py - y) * ny)
+    weight += k * k
+  }
+  const offset = clamp(weight ? sum / weight : 0, -length * 0.84, length * 0.84)
+  const bend = Math.abs(offset) > 7 ? offset : 0
+  const cx = (x + a) / 2 + nx * bend,
+    cy = (y + b) / 2 + ny * bend
+  const theta = Math.atan2(b - cy, a - cx),
+    l = Math.min(length * 0.43, Math.max(11, 8 + width * 2.5))
+  const tip = (angle: number) => 'l' + -l * Math.cos(theta + angle) + ' ' + -l * Math.sin(theta + angle)
+  return start + 'Q' + cx + ' ' + cy + ' ' + a + ' ' + b + tip(0.59) + 'M' + a + ' ' + b + tip(-0.59)
 }
 function Marks({ marks }: { marks: Mark[] }) {
   const prefix = useId().replace(/:/g, '')
@@ -189,7 +347,14 @@ function Photo({
   tool: Tool
 }) {
   const [draft, setDraft] = useState<Mark | null>(null)
-  const drag = useRef<{ id: number; x: number; y: number; mark: Mark } | null>(null)
+  const drag = useRef<{
+    id: number
+    x: number
+    y: number
+    mark: Mark
+    points: [number, number][]
+    kind: Tool
+  } | null>(null)
   const clip = useId().replace(/:/g, '')
   function position(e: PointerEvent<SVGRectElement>) {
     const box = e.currentTarget.getBoundingClientRect()
@@ -199,12 +364,19 @@ function Photo({
     const p = drag.current
     if (!p || p.id !== e.pointerId) return
     const [a, b] = position(e)
-    if (tool === 'Pen' || tool === 'Eraser') {
+    if (p.kind === 'Pen' || p.kind === 'Eraser') {
       p.mark.d += 'Q' + p.x + ' ' + p.y + ' ' + (p.x + a) / 2 + ' ' + (p.y + b) / 2
       p.x = a
       p.y = b
       if (end) p.mark.d += 'L' + a + ' ' + b
-    } else p.mark.d = shape(tool, p.x, p.y, a, b)
+    } else {
+      if (end && Math.hypot(a - p.x, b - p.y) < 4) {
+        cancel(e)
+        return
+      }
+      if (p.kind === 'Arrow') p.points.push([a, b])
+      p.mark.d = shape(p.kind, p.x, p.y, a, b, p.points, p.mark.width)
+    }
     if (end) {
       commit([...marks, p.mark])
       drag.current = null
@@ -262,7 +434,7 @@ function Photo({
               erase: tool === 'Eraser',
               d: 'M' + x + ' ' + y + 'l.01 0',
             }
-            drag.current = { id: e.pointerId, x, y, mark }
+            drag.current = { id: e.pointerId, x, y, mark, points: [], kind: tool }
             e.currentTarget.setPointerCapture(e.pointerId)
             setDraft({ ...mark })
           }}
@@ -347,7 +519,7 @@ function useLayoutMotion(editing: boolean, sketch: boolean) {
 export default function InkCord({
   size,
   color,
-  colors = palette,
+  colors,
   onSizeChange,
   onColorChange,
   swing = 0.88,
@@ -357,8 +529,29 @@ export default function InkCord({
   className = '',
   onUndo,
 }: Props) {
-  const [local, setLocal] = useState(6)
-  const [paint, setPaint] = useState(colors === palette ? palette[1].value : colors[0]?.value ?? palette[1].value)
+  const [local, setLocal] = useState(4)
+  const [paint, setPaint] = useState(colors?.[0]?.value ?? '#ffdc58')
+  const [picking, pick] = useState(false)
+  const [typed, typeHex] = useState<string | null>(null)
+  const host = useRef<HTMLDivElement>(null)
+  function changeInk(value: string) {
+    typeHex(null)
+    setPaint(value)
+    onColorChange?.(value)
+  }
+  function dismiss() {
+    pick(false)
+    typeHex(null)
+  }
+  useEffect(() => {
+    if (!picking) return
+    const outside = (e: Event) => {
+      if (!host.current?.contains(e.target as Node)) dismiss()
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [picking])
+
   const ink = color ?? paint,
     width = clamp(Math.round(size ?? local), 1, 18)
   const [editing, setEditing] = useState(false)
@@ -398,7 +591,8 @@ export default function InkCord({
     total = sketch ? 420 : 344
   const factor = sketch ? 0.89 : 1
   const knobX = 26 + ((width - 1) * 270) / 17
-  const grain = useId().replace(/:/g, '')
+  const shift = !sketch && picking ? 218 : 0
+  const hex = toHex(fromHex(ink)).toUpperCase()
   useEffect(() => {
     const s = motion.current
     s.width = width
@@ -469,9 +663,10 @@ export default function InkCord({
         button.setAttribute('tabindex', hidden ? '-1' : '0')
       })
     }
-  })
+  }, [active, editing, layout.rail, layout.tray, index, history, onUndo])
   return (
     <div
+      ref={host}
       className={'ink-cord ' + className}
       style={{
         width: total,
@@ -483,6 +678,11 @@ export default function InkCord({
       }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
+          if (picking) {
+            dismiss()
+            host.current?.querySelector<SVGGElement>('.ic-paints [role=button]')?.focus()
+            return
+          }
           if (!active) {
             setEditing(false)
             e.currentTarget.querySelector<SVGGElement>('.ic-photo [role=button]')?.focus()
@@ -492,6 +692,7 @@ export default function InkCord({
       }}
     >
       <style>{`
+ .ink-cord .ic-slider:focus-visible{outline:2px solid white;outline-offset:2px}
  .ink-cord .ic-button{cursor:pointer;outline:none}
  .ink-cord .ic-button[aria-disabled=true]{cursor:default}
  .ink-cord .ic-button:focus-visible>rect{stroke:#fafafa;stroke-width:1.4}
@@ -499,22 +700,24 @@ export default function InkCord({
  @media (prefers-reduced-motion:no-preference){
  .ink-cord .ic-face{transition:transform 165ms cubic-bezier(.2,.8,.2,1)}
  .ink-cord .ic-button:active .ic-face{transform:scale(.88)}
- .ink-cord .ic-marker{transition:transform 280ms cubic-bezier(.25,1.6,.4,1)}
+ .ink-cord .ic-lens{transform-origin:100px 100px;animation:ic-lens-in 190ms cubic-bezier(.2,.8,.25,1)}
+ @keyframes ic-lens-in{from{opacity:0;transform:translateY(7px) scale(.92)}}
+ .ink-cord .ic-rail .ic-button>rect{transition:fill 135ms ease}
  .ink-cord .ic-pencil{animation:ic-switch 210ms cubic-bezier(.2,.8,.25,1)}
  @keyframes ic-switch{from{opacity:0;transform:rotate(-25deg) scale(.74)}}
  .ink-cord .ic-selected{transition:transform 260ms cubic-bezier(.2,.95,.25,1.19)}
  .ink-cord .ic-rail .ic-face{transition:transform 210ms cubic-bezier(.2,.85,.25,1.25)}
  @media(hover:hover) and (pointer:fine){
- .ink-cord .ic-button[aria-disabled=false]:hover .ic-face{transform:scale(1.07)}
- .ink-cord .ic-rail .ic-button[aria-disabled=false]:hover .ic-face{transform:translateX(-2px) scale(1.15)}
- .ink-cord .ic-rail .ic-button:hover>rect{fill:#ffffff15}
- .ink-cord .ic-photo .ic-button:hover .ic-face{transform:rotate(-8deg) scale(1.05)}
- .ink-cord .ic-paints .ic-button:hover .ic-face{transform:translateY(-3px)}
+ .ink-cord .ic-button[aria-disabled=false]:hover .ic-face{transform:scale(1.03)}
+ .ink-cord .ic-rail .ic-button[aria-disabled=false]:hover .ic-face{transform:none}
+ .ink-cord .ic-rail .ic-button[aria-disabled=false]:hover>rect{fill:#ffffff19}
+ .ink-cord .ic-photo .ic-button:hover .ic-face{transform:none}
+ .ink-cord .ic-paints .ic-button:hover .ic-face{transform:none}
  }
- .ink-cord .ic-button[aria-disabled=false]:active .ic-face{transform:scale(.9)}
+ .ink-cord .ic-button[aria-disabled=false]:active .ic-face{transform:scale(.94)}
  }`}</style>
       <svg
-        viewBox={'0 0 ' + total + ' ' + height}
+        viewBox={'0 ' + -shift + ' ' + total + ' ' + (height + shift)}
         style={{ width: '100%', height: 'auto', display: 'block' }}
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -531,6 +734,7 @@ export default function InkCord({
                 tool={tool}
                 toggle={() => {
                   close()
+                  dismiss()
                   setEditing(!editing)
                 }}
               />
@@ -554,7 +758,16 @@ export default function InkCord({
                 strokeOpacity=".14"
               />
               <g className="ic-selected" transform={'translate(24 ' + (25 + 43 * tools.indexOf(tool)) + ')'}>
-                <rect x="-18" y="-18" width="36" height="36" rx="14" fill="#f25432" />
+                <rect
+                  x="-18"
+                  y="-18"
+                  width="36"
+                  height="36"
+                  rx="14"
+                  fill="#48494f"
+                  stroke="#ffffff"
+                  strokeOpacity=".2"
+                />
               </g>
               {tools.map((name, i) => (
                 <Button
@@ -563,9 +776,15 @@ export default function InkCord({
                   key={name}
                   label={name}
                   pressed={tool === name}
-                  action={() => choose(name)}
+                  action={() => {
+                    dismiss()
+                    choose(name)
+                  }}
                 >
                   <Icon name={name} />
+                  {tool === name && (
+                    <circle cx="0" cy="13" r="1.55" fill={ink} stroke="#fff" strokeOpacity=".4" strokeWidth=".6" />
+                  )}
                 </Button>
               ))}
               <path d="M11 177H37" stroke="white" opacity=".15" />
@@ -609,17 +828,6 @@ export default function InkCord({
             </g>
           )}
           <g transform={sketch ? 'translate(0 2) scale(.89)' : undefined}>
-            <defs>
-              <clipPath id={grain + 'mask'}>
-                <rect x="1" y="3" width="342" height="56" rx="18" />
-              </clipPath>
-              <linearGradient id={grain}>
-                <stop stopColor="#000" stopOpacity=".23" />
-                <stop offset=".24" stopColor="white" stopOpacity=".24" />
-                <stop offset=".45" stopColor="#fff" stopOpacity="0" />
-                <stop offset="1" stopColor="#000" stopOpacity=".29" />
-              </linearGradient>
-            </defs>
             <rect
               className="ic-track"
               y="2"
@@ -641,51 +849,36 @@ export default function InkCord({
                 {width}px
               </text>
               <path d="M160 15v32" stroke="#fff" opacity=".18" />
-              <g clipPath={'url(#' + grain + 'mask)'}>
-                {colors.slice(0, 5).map((c, i) => {
-                  const dx = (sketch ? 169 : 136) / Math.min(5, colors.length)
-                  const selected = ink === c.value
-                  return (
-                    <Button
-                      key={c.value}
-                      x={167 + dx * (i + 0.5)}
-                      y={33}
-                      w={dx}
-                      label={c.label}
-                      pressed={selected}
-                      action={() => {
-                        setPaint(c.value)
-                        onColorChange?.(c.value)
-                      }}
-                    >
-                      <g className="ic-marker" transform={selected ? 'translate(0 -9)' : 'translate(0 0)'}>
-                        <path d="M-5 -5v-5l10 -5v10Z" fill={c.value} />
-                        <rect x="-7.5" y="-6" width="15" height="9" rx="2" fill="#aaa79d" />
-                        <rect x="-10" y="0" width="20" height={selected ? 36 : 27} rx="3" fill={c.value} />
-                        <rect
-                          x="-10"
-                          y="0"
-                          width="20"
-                          height={selected ? 36 : 27}
-                          rx="3"
-                          fill={'url(#' + grain + ')'}
-                        />
-                        <path d="M-9 4h18" stroke="#181610" opacity=".3" />
-                        {selected && (
-                          <path
-                            d="M-4 17l3 3 5-6"
-                            stroke="#1f1d19"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            fill="none"
-                          />
-                        )}
-                      </g>
-                    </Button>
-                  )
-                })}
-              </g>
+              <Button
+                x={sketch ? 249 : 232}
+                y={31}
+                w={sketch ? 162 : 130}
+                label="Ink color"
+                pressed={picking}
+                action={() => {
+                  if (picking) dismiss()
+                  else {
+                    close()
+                    pick(true)
+                  }
+                }}
+              >
+                <g transform={sketch ? 'translate(-69 0)' : 'translate(-59 0)'}>
+                  <rect x="0" y="-13" width="26" height="26" rx="9" stroke="#fff" strokeOpacity=".38" fill={ink} />
+                  <text x="37" y="4.7" fontSize="13.5" fontFamily="monospace" fill="#fafafa" letterSpacing=".6">
+                    {hex}
+                  </text>
+                  <path
+                    transform={'translate(' + (sketch ? 127 : 111) + ' 0) rotate(' + (picking ? 180 : 0) + ')'}
+                    d="M-4 1.5L0 -2.5L4 1.5"
+                    fill="none"
+                    stroke="#cdced2"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </g>
+              </Button>
               {!sketch && (
                 <Button x={322} y={31} label="Undo" disabled={!onUndo} action={undo}>
                   <Icon name="Undo" />
@@ -709,7 +902,63 @@ export default function InkCord({
             </g>
           </g>
         </g>
+        {picking && visible && (
+          <>
+            <rect
+              x={sketch ? 12 : 0}
+              y={sketch ? 12 : -218}
+              width={sketch ? 340 : 344}
+              height={sketch ? 227 : 218}
+              rx="18"
+              fill="#000"
+              fillOpacity=".12"
+              onClick={dismiss}
+            />
+            <g transform={sketch ? 'translate(26 25)' : 'translate(72 -209)'}>
+              <Lens ink={ink} onPick={changeInk} />
+            </g>
+          </>
+        )}
       </svg>
+      {picking && visible && (
+        <input
+          aria-label="Hex color"
+          value={typed ?? hex}
+          spellCheck={false}
+          style={{
+            position: 'absolute',
+            boxSizing: 'border-box',
+            left: (100 * ((sketch ? 12 : 0) + factor * (sketch ? 211 : 204))) / total + '%',
+            top: (100 * (shift + y + (sketch ? 2 : 0) + factor * 15)) / (height + shift) + '%',
+            width: (100 * factor * 77) / total + '%',
+            height: (100 * factor * 32) / (height + shift) + '%',
+            background: '#222325',
+            color: 'white',
+            font: '12px monospace',
+            textAlign: 'center',
+            border: 0,
+            padding: 0,
+            borderRadius: 5,
+          }}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            const v = e.target.value.trim()
+            typeHex(v)
+            if (/^#?[0-9a-f]{6}$/i.test(v)) {
+              const c = '#' + v.replace('#', '').toLowerCase()
+              setPaint(c)
+              onColorChange?.(c)
+            }
+          }}
+          onBlur={() => typeHex(null)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              dismiss()
+              host.current?.querySelector<SVGGElement>('.ic-paints [role=button]')?.focus()
+            }
+          }}
+        />
+      )}
       <input
         disabled={!visible}
         aria-label="Pen width"
@@ -722,8 +971,8 @@ export default function InkCord({
           position: 'absolute',
           margin: 0,
           left: sketch ? 1200 / total + '%' : 0,
-          top: (100 * y) / height + '%',
-          height: (6200 * factor) / height + '%',
+          top: (100 * (shift + y)) / (height + shift) + '%',
+          height: (6200 * factor) / (height + shift) + '%',
           width: (100 * factor * (active ? 344 : 158)) / total + '%',
           opacity: 0,
           pointerEvents: visible ? 'auto' : 'none',
@@ -736,6 +985,7 @@ export default function InkCord({
           pointer.current = { id: e.pointerId, x: position(e), start: width, wasOpen: active, moved: false }
           e.currentTarget.focus({ preventScroll: true })
           e.currentTarget.setPointerCapture(e.pointerId)
+          dismiss()
           keys(false)
           open(true)
 
@@ -753,6 +1003,7 @@ export default function InkCord({
         onPointerCancel={cancel}
         onFocus={() => {
           if (!pointer.current) {
+            dismiss()
             keys(true)
             open(true)
           }

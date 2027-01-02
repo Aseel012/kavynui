@@ -1206,7 +1206,7 @@
       "name": "ink-cord",
       "title": "Ink Cord",
       "type": "registry:component",
-      "description": "Tap the pencil to annotate a photo with markers, circles, arrows and a spring-loaded width ruler",
+      "description": "Annotate a photo with freehand strokes, circles and curved arrows. Choose ink with a color wheel or hex code",
       "dependencies": [],
       "cssVars": {
         "theme": {
