@@ -27,7 +27,7 @@
 
 ## Forms & inputs
 
-- [Ink Cord](https://kavynui.com/components/ink-cord): Draw on two travel postcards with a tray of markers, a spring-loaded width ruler and separate undo histories. Use case: Photo annotation. Install: `npx shadcn@latest add https://kavynui.com/r/ink-cord.json`
+- [Ink Cord](https://kavynui.com/components/ink-cord): Tap the pencil to annotate a photo with markers, circles, arrows and a spring-loaded width ruler. Use case: Photo annotation. Install: `npx shadcn@latest add https://kavynui.com/r/ink-cord.json`
 - [Waitlist Form](https://kavynui.com/components/waitlist-form): Email capture with avatar stack social proof, live join count and success state. Use case: Landing page waitlists. Install: `npx shadcn@latest add https://kavynui.com/r/waitlist-form.json`
 - [Avatar Upload](https://kavynui.com/components/avatar-upload): Pick or drop a photo, see it cropped round, watch the ring fill, then replace or remove it. Use case: Profile photo in settings. Install: `npx shadcn@latest add https://kavynui.com/r/avatar-upload.json`
 - [Dropzone](https://kavynui.com/components/dropzone): File upload dropzone with per-file progress, retry and aggregate status. Use case: File upload flows. Install: `npx shadcn@latest add https://kavynui.com/r/dropzone.json`

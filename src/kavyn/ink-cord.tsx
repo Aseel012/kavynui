@@ -12,14 +12,14 @@ const palette = [
 const icons = {
   Pen: 'M4 20l4.5-1 11-11a2.9 2.9 0 0 0-4-4l-11 11zM13 6.5l4 4M4.5 15l4 4',
   Circle: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
-  Box: 'M6 4h12q2 0 2 2v12q0 2-2 2H6q-2 0-2-2V6q0-2 2-2',
+  Done: 'M4 12l5 5L20 6',
   Arrow: 'M4 20 19 5M7 5h12v12',
   Eraser: 'M10 20H8l-5-5q-1-1 0-2L13 3q1-1 2 0l6 6q1 1 0 2l-9 9zm-3-11 9 8M11 20h10',
   Undo: 'M9 4l-6 6 6 6M4 10h10c9 0 9 10 1 10h-2',
   Redo: 'M15 4l6 6-6 6m5-6H10c-9 0-9 10-1 10h2',
   Clear: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
 }
-const tools = ['Pen', 'Circle', 'Box', 'Arrow', 'Eraser'] as const
+const tools = ['Pen', 'Circle', 'Arrow', 'Eraser'] as const
 type Tool = (typeof tools)[number]
 type Mark = { d: string; ink: string; width: number; erase?: boolean }
 type Props = {
@@ -31,8 +31,7 @@ type Props = {
   swing?: number
   sketch?: boolean
   image?: string
-  caption?: string
-  alternateImage?: string
+  sample?: boolean
   className?: string
   onUndo?: () => void
 }
@@ -128,16 +127,10 @@ const alps: Mark[] = [
     d: 'M47 48L45 69C49 56 57 52 54 66M59 62C70 60 65 51 60 58Q54 72 68 62M71 54L70 63Q72 55 78 53M81 58C92 53 84 48 81 55Q77 67 89 58M96 41L93 53M92 58L92 59',
   },
 ]
-const example: Mark[] = [
-  { ink: '#fffdf2', width: 2.4, d: 'M-2 134C22 114 70 152 83 111C90 88 60 88 68 109C78 135 128 115 142 69' },
-  { ink: '#fffdf2', width: 2.5, d: 'M126 58L163 37L151 75L141 62L126 58M141 62L162 38M141 61L135 74L145 67' },
-  { ink: '#ff5936', width: 3, d: 'M172 49l11 -4M169 31l9 -8M154 28l3 -10' },
-]
 function shape(tool: Tool, x: number, y: number, a: number, b: number) {
   const dx = a - x,
     dy = b - y,
     start = 'M' + x + ' ' + y
-  if (tool === 'Box') return start + 'H' + a + 'V' + b + 'H' + x + 'Z'
   if (tool === 'Circle') {
     const r = Math.max(0.1, Math.hypot(dx, dy) / 2)
     return start + 'A' + r + ' ' + r + ' 0 1 0 ' + a + ' ' + b + 'A' + r + ' ' + r + ' 0 1 0 ' + x + ' ' + y
@@ -182,20 +175,19 @@ function Photo({
   commit,
   ink,
   width,
-  undo,
-  redo,
-  clear,
+  editing,
+  toggle,
+  tool,
 }: {
   image?: string
   marks: Mark[]
   commit: (next: Mark[]) => void
   ink: string
   width: number
-  undo?: () => void
-  redo?: () => void
-  clear: () => void
+  editing: boolean
+  toggle: () => void
+  tool: Tool
 }) {
-  const [tool, choose] = useState<Tool>('Pen')
   const [draft, setDraft] = useState<Mark | null>(null)
   const drag = useRef<{ id: number; x: number; y: number; mark: Mark } | null>(null)
   const clip = useId().replace(/:/g, '')
@@ -229,8 +221,23 @@ function Photo({
     <g>
       <defs>
         <clipPath id={clip}>
-          <rect width="324" height="216" rx="1" />
+          <rect width="324" height="216" rx="17" />
         </clipPath>
+      </defs>
+      <rect
+        x="2"
+        y="5"
+        width="320"
+        height="212"
+        rx="17"
+        opacity=".32"
+        fill="#000"
+        filter={'url(#' + clip + 'soft)'}
+      />
+      <defs>
+        <filter id={clip + 'soft'} x="-15%" y="-15%" width="130%" height="135%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
       </defs>
       <g clipPath={'url(#' + clip + ')'}>
         <rect width="324" height="216" fill="#414045" />
@@ -241,9 +248,13 @@ function Photo({
           height="216"
           fill="transparent"
           aria-label="Drawing surface"
-          style={{ cursor: 'crosshair', touchAction: 'none' }}
+          style={{
+            cursor: editing ? 'crosshair' : 'default',
+            touchAction: editing ? 'none' : 'auto',
+            pointerEvents: editing ? 'auto' : 'none',
+          }}
           onPointerDown={(e) => {
-            if (drag.current || e.button !== 0) return
+            if (!editing || drag.current || e.button !== 0) return
             const [x, y] = position(e)
             const mark = {
               ink,
@@ -261,37 +272,76 @@ function Photo({
           onLostPointerCapture={cancel}
         />
       </g>
-      <g transform="translate(341 -9)">
-        <rect width="46" height="278" rx="15" fill="#282827" stroke="#ffffff" strokeOpacity=".12" />
-        {tools.map((name, i) => (
-          <Button
-            key={name}
-            x={23}
-            y={24 + 39 * i}
-            label={name}
-            pressed={tool === name}
-            action={() => choose(name)}
-          >
-            {tool === name && <rect x="-17" y="-17" width="34" height="34" rx="10" fill="#f45731" />}
-            <Icon name={name} />
-          </Button>
-        ))}
-        <path d="M10 199h26" stroke="#ffffff" opacity=".18" />
-        <Button x={23} y={219} label="Undo" disabled={!undo} action={() => undo?.()}>
-          <Icon name="Undo" />
-        </Button>
-        <Button x={23} y={256} label="Redo" disabled={!redo} action={() => redo?.()}>
-          <Icon name="Redo" />
-        </Button>
-      </g>
-      <g transform="translate(364 308)">
-        <rect x="-23" y="-29" width="46" height="58" rx="14" fill="#282827" stroke="#ffffff" strokeOpacity=".12" />
-        <Button x={0} y={0} label="Clear" disabled={!marks.length} action={clear}>
-          <Icon name="Clear" />
-        </Button>
-      </g>
+      <rect
+        x=".65"
+        y=".65"
+        width="322.7"
+        height="214.7"
+        rx="16.35"
+        fill="none"
+        pointerEvents="none"
+        stroke="#fff"
+        strokeOpacity=".32"
+        strokeWidth="1.3"
+      />
+      <Button
+        x={297}
+        y={27}
+        label={editing ? 'Done' : 'Edit photo'}
+        pressed={editing}
+        action={() => {
+          if (!drag.current) toggle()
+        }}
+      >
+        <circle r="18" fill="#101213" opacity=".84" stroke="#fff" strokeOpacity=".32" />
+        <g key={String(editing)} className="ic-pencil">
+          <Icon name={editing ? 'Done' : 'Pen'} />
+        </g>
+      </Button>
     </g>
   )
+}
+
+// A shared spring keeps the tools inside the same bounds as the moving image.
+function useLayoutMotion(editing: boolean, sketch: boolean) {
+  const photo = useRef<SVGGElement>(null),
+    rail = useRef<SVGGElement>(null),
+    tray = useRef<SVGGElement>(null)
+  const phase = useRef({ x: 0, v: 0 })
+  useEffect(() => {
+    if (!sketch) return
+    const target = Number(editing),
+      s = phase.current,
+      reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0,
+      last = performance.now()
+    function tick(time: number) {
+      let remaining = clamp((time - last) / 1000, 0, 0.05)
+      last = time
+      while (remaining > 0) {
+        const h = Math.min(remaining, 1 / 240)
+        s.v += ((target - s.x) * 540 - s.v * 41) * h
+        s.x += s.v * h
+        remaining -= h
+      }
+      if (reduce.matches || Math.abs(s.x - target) + Math.abs(s.v) < 0.008) {
+        s.x = target
+        s.v = 0
+      } else frame = requestAnimationFrame(tick)
+      const t = clamp(s.x, 0, 1),
+        a = clamp((t - 0.42) / 0.58, 0, 1)
+      photo.current?.setAttribute(
+        'transform',
+        'translate(' + (16 - 4 * t) + ' ' + (32.67 - 20.67 * t) + ') scale(' + (388 - 48 * t) / 324 + ')'
+      )
+      rail.current?.setAttribute('transform', 'translate(' + (360 - 14 * (1 - a)) + ' 12)')
+      tray.current?.setAttribute('transform', 'translate(12 ' + (248 - 16 * (1 - a)) + ')')
+      for (const group of [rail.current, tray.current]) group?.setAttribute('opacity', String(a))
+    }
+    tick(last)
+    return () => cancelAnimationFrame(frame)
+  }, [editing, sketch])
+  return { photo, rail, tray }
 }
 
 export default function InkCord({
@@ -303,8 +353,7 @@ export default function InkCord({
   swing = 0.88,
   sketch = false,
   image,
-  caption = 'Cappadocia',
-  alternateImage,
+  sample = false,
   className = '',
   onUndo,
 }: Props) {
@@ -312,15 +361,17 @@ export default function InkCord({
   const [paint, setPaint] = useState(colors === palette ? palette[1].value : colors[0]?.value ?? palette[1].value)
   const ink = color ?? paint,
     width = clamp(Math.round(size ?? local), 1, 18)
-  const [page, setPage] = useState(0)
-  const initialBook = (seed: Mark[]) => ({
-    history: [[], ...seed.map((_, i) => seed.slice(0, i + 1))] as Mark[][],
-    index: seed.length,
-  })
-  const [book, setBook] = useState(() => [initialBook(image && alternateImage ? example : []), initialBook(alps)])
-  const { history, index } = book[page]
+  const [editing, setEditing] = useState(false)
+  const [tool, choose] = useState<Tool>('Pen')
+  const visible = !sketch || editing
+  const layout = useLayoutMotion(editing, sketch)
+  const [book, updateBook] = useState(() => ({
+    history: sample ? ([[], ...alps.map((_, i) => alps.slice(0, i + 1))] as Mark[][]) : ([[]] as Mark[][]),
+    index: sample ? alps.length : 0,
+  }))
+  const { history, index } = book
   function update(history: Mark[][], index: number) {
-    setBook((old) => old.map((v, i) => (i === page ? { history, index } : v)))
+    updateBook({ history, index })
   }
   function seek(n: number) {
     update(history, n)
@@ -342,9 +393,10 @@ export default function InkCord({
   const [initial] = useState(() => ribbon(0, 0, width))
   const motion = useRef({ open: 0, speed: 0, bend: 0, velocity: 0, target: 0, width })
   const pointer = useRef<{ id: number; x: number; start: number; wasOpen: boolean; moved: boolean } | null>(null)
-  const y = sketch ? 302 : 0,
-    height = y + 62,
-    total = sketch ? 398 : 344
+  const y = sketch ? 248 : 0,
+    height = sketch ? 324 : 62,
+    total = sketch ? 420 : 344
+  const factor = sketch ? 0.89 : 1
   const knobX = 26 + ((width - 1) * 270) / 17
   const grain = useId().replace(/:/g, '')
   useEffect(() => {
@@ -392,7 +444,7 @@ export default function InkCord({
   }
   function position(e: PointerEvent<HTMLInputElement>) {
     const box = e.currentTarget.parentElement!.getBoundingClientRect()
-    return box.width ? ((e.clientX - box.left) * total) / box.width : 26
+    return box.width ? (((e.clientX - box.left) * total) / box.width - (sketch ? 12 : 0)) / factor : 26
   }
   function move(e: PointerEvent<HTMLInputElement>) {
     const p = pointer.current
@@ -410,6 +462,14 @@ export default function InkCord({
   function cancel(e: PointerEvent<HTMLInputElement>) {
     if (pointer.current?.id === e.pointerId) close()
   }
+  useEffect(() => {
+    for (const group of [layout.rail.current, layout.tray.current]) {
+      group?.querySelectorAll('[role=button]').forEach((button) => {
+        const hidden = button.closest('[aria-hidden=true]') || button.getAttribute('aria-disabled') === 'true'
+        button.setAttribute('tabindex', hidden ? '-1' : '0')
+      })
+    }
+  })
   return (
     <div
       className={'ink-cord ' + className}
@@ -423,6 +483,10 @@ export default function InkCord({
       }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
+          if (!active) {
+            setEditing(false)
+            e.currentTarget.querySelector<SVGGElement>('.ic-photo [role=button]')?.focus()
+          }
           close()
         }
       }}
@@ -436,9 +500,18 @@ export default function InkCord({
  .ink-cord .ic-face{transition:transform 165ms cubic-bezier(.2,.8,.2,1)}
  .ink-cord .ic-button:active .ic-face{transform:scale(.88)}
  .ink-cord .ic-marker{transition:transform 280ms cubic-bezier(.25,1.6,.4,1)}
- .ink-cord .ic-print{transform-origin:172px 150px;animation:ic-reveal 330ms cubic-bezier(.18,.85,.25,1)}
- @keyframes ic-reveal{from{opacity:0;transform:translate(-9px,6px) rotate(-3deg) scale(.97)}}
- @media(hover:hover){.ink-cord .ic-button[aria-disabled=false]:hover .ic-face{transform:scale(1.09)}}
+ .ink-cord .ic-pencil{animation:ic-switch 210ms cubic-bezier(.2,.8,.25,1)}
+ @keyframes ic-switch{from{opacity:0;transform:rotate(-25deg) scale(.74)}}
+ .ink-cord .ic-selected{transition:transform 260ms cubic-bezier(.2,.95,.25,1.19)}
+ .ink-cord .ic-rail .ic-face{transition:transform 210ms cubic-bezier(.2,.85,.25,1.25)}
+ @media(hover:hover) and (pointer:fine){
+ .ink-cord .ic-button[aria-disabled=false]:hover .ic-face{transform:scale(1.07)}
+ .ink-cord .ic-rail .ic-button[aria-disabled=false]:hover .ic-face{transform:translateX(-2px) scale(1.15)}
+ .ink-cord .ic-rail .ic-button:hover>rect{fill:#ffffff15}
+ .ink-cord .ic-photo .ic-button:hover .ic-face{transform:rotate(-8deg) scale(1.05)}
+ .ink-cord .ic-paints .ic-button:hover .ic-face{transform:translateY(-3px)}
+ }
+ .ink-cord .ic-button[aria-disabled=false]:active .ic-face{transform:scale(.9)}
  }`}</style>
       <svg
         viewBox={'0 0 ' + total + ' ' + height}
@@ -446,149 +519,199 @@ export default function InkCord({
         xmlns="http://www.w3.org/2000/svg"
       >
         {sketch && (
-          <g>
-            <g key={page} className="ic-print">
-              <rect x="0" y="13" width="344" height="278" rx="3" fill="#fbf6e8" />
-              <text
-                x="14"
-                y="275"
-                fontFamily="Georgia,DejaVu Serif,serif"
-                fontStyle="italic"
-                fontSize="23"
-                letterSpacing="-.85"
-                fill="#30291f"
-              >
-                {page ? 'The Alps' : caption}
-              </text>
-              {alternateImage && (
-                <Button x={295} y={265} w={92} label="Next postcard" action={() => setPage(1 - page)}>
-                  <g fill="#3f362b" fontFamily="monospace" fontSize="12" letterSpacing=".8">
-                    <text x="-36" y="5">
-                      {page ? '02' : '01'} / 02
-                    </text>
-                  </g>
-                  <path
-                    d="M23 0h16m-6-6 6 6-6 6"
-                    stroke="#e34e22"
-                    strokeWidth="2"
-                    fill="none"
-                    strokeLinecap="round"
-                  />
-                </Button>
-              )}
-            </g>
-            <g transform="translate(10 22)">
+          <>
+            <g className="ic-photo" ref={layout.photo} transform="translate(16 32.67) scale(1.19753)">
               <Photo
-                image={page ? alternateImage : image}
+                image={image}
                 marks={marks}
                 commit={commit}
                 ink={ink}
                 width={width}
-                undo={index || onUndo ? undo : undefined}
-                redo={index < history.length - 1 ? () => seek(index + 1) : undefined}
-                clear={() => commit([])}
+                editing={editing}
+                tool={tool}
+                toggle={() => {
+                  close()
+                  setEditing(!editing)
+                }}
               />
             </g>
-            <g pointerEvents="none" transform="translate(120 6) rotate(-3)">
-              <path d="M0 0h104l-2 3 3 3-3 3 2 4-2 3 3 4H0l2-3-3-3 2-3-2-3 3-4z" fill="#e3cca0" opacity=".82" />
-              {Array.from({ length: 33 }, (_, i) => (
-                <path key={i} d={'M' + (i * 3 + 3) + ' 1l-2 18'} stroke="#fff2cc" opacity=".2" strokeWidth=".8" />
-              ))}
-            </g>
-          </g>
-        )}
-        <g transform={'translate(0 ' + y + ')'}>
-          <defs>
-            <linearGradient id={grain}>
-              <stop stopColor="#000" stopOpacity=".23" />
-              <stop offset=".24" stopColor="white" stopOpacity=".24" />
-              <stop offset=".45" stopColor="#fff" stopOpacity="0" />
-              <stop offset="1" stopColor="#000" stopOpacity=".29" />
-            </linearGradient>
-          </defs>
-          <rect
-            className="ic-track"
-            y="2"
-            width="344"
-            height="58"
-            rx="14"
-            fill="#282827"
-            stroke="#ffffff"
-            strokeOpacity=".12"
-          />
-          <path ref={line} d={initial} fill={ink} />
-          <g ref={choices} style={{ pointerEvents: active ? 'none' : undefined }} aria-hidden={active}>
-            <text x="123" y="35" fill="#ede9df" fontFamily="monospace" fontSize="12">
-              {width}px
-            </text>
-            <path d="M160 15v32" stroke="#fff" opacity=".18" />
-            {colors.slice(0, 5).map((c, i) => {
-              const dx = (sketch ? 169 : 136) / Math.min(5, colors.length)
-              const selected = ink === c.value
-              return (
+            <g
+              className="ic-rail"
+              ref={layout.rail}
+              transform="translate(360 12)"
+              opacity="0"
+              aria-hidden={!editing}
+              style={{ pointerEvents: editing ? 'auto' : 'none' }}
+            >
+              <rect
+                x=".5"
+                y=".5"
+                width="47"
+                height="225"
+                rx="19"
+                fill="#222325"
+                stroke="#ffffff"
+                strokeOpacity=".14"
+              />
+              <g className="ic-selected" transform={'translate(24 ' + (25 + 43 * tools.indexOf(tool)) + ')'}>
+                <rect x="-18" y="-18" width="36" height="36" rx="14" fill="#f25432" />
+              </g>
+              {tools.map((name, i) => (
                 <Button
-                  key={c.value}
-                  x={167 + dx * (i + 0.5)}
-                  y={33}
-                  w={dx}
-                  label={c.label}
-                  pressed={selected}
-                  action={() => {
-                    setPaint(c.value)
-                    onColorChange?.(c.value)
-                  }}
+                  x={24}
+                  y={25 + 43 * i}
+                  key={name}
+                  label={name}
+                  pressed={tool === name}
+                  action={() => choose(name)}
                 >
-                  <g className="ic-marker" transform={selected ? 'translate(0 -9)' : 'translate(0 0)'}>
-                    <path d="M-5 -5v-5l10 -5v10Z" fill={c.value} />
-                    <rect x="-7.5" y="-6" width="15" height="9" rx="2" fill="#aaa79d" />
-                    <rect x="-10" y="0" width="20" height={selected ? 36 : 27} rx="3" fill={c.value} />
-                    <rect
-                      x="-10"
-                      y="0"
-                      width="20"
-                      height={selected ? 36 : 27}
-                      rx="3"
-                      fill={'url(#' + grain + ')'}
-                    />
-                    <path d="M-9 4h18" stroke="#181610" opacity=".3" />
-                    {selected && (
-                      <path
-                        d="M-4 17l3 3 5-6"
-                        stroke="#1f1d19"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        fill="none"
-                      />
-                    )}
-                  </g>
+                  <Icon name={name} />
                 </Button>
-              )
-            })}
-            {!sketch && (
-              <Button x={322} y={31} label="Undo" disabled={!onUndo} action={undo}>
+              ))}
+              <path d="M11 177H37" stroke="white" opacity=".15" />
+              <Button x={24} y={201} label="Clear" disabled={!marks.length} action={() => commit([])}>
+                <Icon name="Clear" />
+              </Button>
+            </g>
+          </>
+        )}
+        <g
+          ref={layout.tray}
+          transform={sketch ? 'translate(12 248)' : undefined}
+          opacity={sketch ? 0 : 1}
+          aria-hidden={!visible}
+          style={{ pointerEvents: visible ? 'auto' : 'none' }}
+        >
+          {sketch && (
+            <g transform="translate(314 0)">
+              <rect
+                x=".5"
+                y="2.5"
+                width="81"
+                height="54"
+                rx="18"
+                fill="#222325"
+                stroke="#fff"
+                strokeOpacity=".14"
+              />
+              <Button x={21} y={30} label="Undo" disabled={!index && !onUndo} action={undo}>
                 <Icon name="Undo" />
               </Button>
-            )}
-          </g>
-          <g ref={knob} opacity="0" pointerEvents="none">
-            {Array.from({ length: 18 }, (_, i) => (
-              <path
-                key={i}
-                stroke="#eee9dc"
-                opacity=".62"
-                d={'M' + (26 + (i * 270) / 17) + ' 8v' + (i % 4 === 0 ? 7 : 4)}
-              />
-            ))}
-            <rect x={knobX - 5} y="16" width="10" height="30" rx="4" fill="#fff8e4" stroke="#222" />
-            <path d={'M' + knobX + ' 24v14'} stroke="#454137" strokeWidth="2" strokeLinecap="round" />
-            <text x="320" y="51" textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#fff">
-              {width}px
-            </text>
+              <Button
+                x={61}
+                y={30}
+                label="Redo"
+                disabled={index === history.length - 1}
+                action={() => seek(index + 1)}
+              >
+                <Icon name="Redo" />
+              </Button>
+            </g>
+          )}
+          <g transform={sketch ? 'translate(0 2) scale(.89)' : undefined}>
+            <defs>
+              <clipPath id={grain + 'mask'}>
+                <rect x="1" y="3" width="342" height="56" rx="18" />
+              </clipPath>
+              <linearGradient id={grain}>
+                <stop stopColor="#000" stopOpacity=".23" />
+                <stop offset=".24" stopColor="white" stopOpacity=".24" />
+                <stop offset=".45" stopColor="#fff" stopOpacity="0" />
+                <stop offset="1" stopColor="#000" stopOpacity=".29" />
+              </linearGradient>
+            </defs>
+            <rect
+              className="ic-track"
+              y="2"
+              width="344"
+              height="58"
+              rx="19"
+              fill="#222325"
+              stroke="#ffffff"
+              strokeOpacity=".12"
+            />
+            <path ref={line} d={initial} fill={ink} />
+            <g
+              className="ic-paints"
+              ref={choices}
+              style={{ pointerEvents: active ? 'none' : undefined }}
+              aria-hidden={active}
+            >
+              <text x="123" y="35" fill="#ede9df" fontFamily="monospace" fontSize="12">
+                {width}px
+              </text>
+              <path d="M160 15v32" stroke="#fff" opacity=".18" />
+              <g clipPath={'url(#' + grain + 'mask)'}>
+                {colors.slice(0, 5).map((c, i) => {
+                  const dx = (sketch ? 169 : 136) / Math.min(5, colors.length)
+                  const selected = ink === c.value
+                  return (
+                    <Button
+                      key={c.value}
+                      x={167 + dx * (i + 0.5)}
+                      y={33}
+                      w={dx}
+                      label={c.label}
+                      pressed={selected}
+                      action={() => {
+                        setPaint(c.value)
+                        onColorChange?.(c.value)
+                      }}
+                    >
+                      <g className="ic-marker" transform={selected ? 'translate(0 -9)' : 'translate(0 0)'}>
+                        <path d="M-5 -5v-5l10 -5v10Z" fill={c.value} />
+                        <rect x="-7.5" y="-6" width="15" height="9" rx="2" fill="#aaa79d" />
+                        <rect x="-10" y="0" width="20" height={selected ? 36 : 27} rx="3" fill={c.value} />
+                        <rect
+                          x="-10"
+                          y="0"
+                          width="20"
+                          height={selected ? 36 : 27}
+                          rx="3"
+                          fill={'url(#' + grain + ')'}
+                        />
+                        <path d="M-9 4h18" stroke="#181610" opacity=".3" />
+                        {selected && (
+                          <path
+                            d="M-4 17l3 3 5-6"
+                            stroke="#1f1d19"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            fill="none"
+                          />
+                        )}
+                      </g>
+                    </Button>
+                  )
+                })}
+              </g>
+              {!sketch && (
+                <Button x={322} y={31} label="Undo" disabled={!onUndo} action={undo}>
+                  <Icon name="Undo" />
+                </Button>
+              )}
+            </g>
+            <g ref={knob} opacity="0" pointerEvents="none">
+              {Array.from({ length: 18 }, (_, i) => (
+                <path
+                  key={i}
+                  stroke="#eee9dc"
+                  opacity=".62"
+                  d={'M' + (26 + (i * 270) / 17) + ' 8v' + (i % 4 === 0 ? 7 : 4)}
+                />
+              ))}
+              <rect x={knobX - 5} y="16" width="10" height="30" rx="4" fill="#fff8e4" stroke="#222" />
+              <path d={'M' + knobX + ' 24v14'} stroke="#454137" strokeWidth="2" strokeLinecap="round" />
+              <text x="320" y="51" textAnchor="middle" fontSize="10" fontFamily="monospace" fill="#fff">
+                {width}px
+              </text>
+            </g>
           </g>
         </g>
       </svg>
       <input
+        disabled={!visible}
         aria-label="Pen width"
         aria-valuetext={width + ' pixels'}
         type="range"
@@ -598,11 +721,12 @@ export default function InkCord({
         style={{
           position: 'absolute',
           margin: 0,
-          left: 0,
+          left: sketch ? 1200 / total + '%' : 0,
           top: (100 * y) / height + '%',
-          height: 6200 / height + '%',
-          width: (100 * (active ? 344 : 158)) / total + '%',
+          height: (6200 * factor) / height + '%',
+          width: (100 * factor * (active ? 344 : 158)) / total + '%',
           opacity: 0,
+          pointerEvents: visible ? 'auto' : 'none',
           cursor: 'ew-resize',
           touchAction: 'none',
         }}

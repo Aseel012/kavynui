@@ -1206,7 +1206,7 @@
       "name": "ink-cord",
       "title": "Ink Cord",
       "type": "registry:component",
-      "description": "Draw on two travel postcards with a tray of markers, a spring-loaded width ruler and separate undo histories",
+      "description": "Tap the pencil to annotate a photo with markers, circles, arrows and a spring-loaded width ruler",
       "dependencies": [],
       "cssVars": {
         "theme": {

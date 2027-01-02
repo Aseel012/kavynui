@@ -57,6 +57,7 @@ it('preserves movement across reversals and settles after cancellation', () => {
 it('skips animation with reduced motion and updates the sample', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
   const { container } = render(<InkCord sketch />)
+  fireEvent.click(screen.getByRole('button', { name: 'Edit photo' }))
   const input = screen.getByRole('slider')
   fireEvent.keyDown(input, { key: 'ArrowRight' })
   fireEvent.change(input, { target: { value: '18' } })
@@ -72,7 +73,8 @@ it('skips animation with reduced motion and updates the sample', () => {
 
 function setup() {
   vi.stubGlobal('PointerEvent', MouseEvent)
-  const { container } = render(<InkCord sketch image="/first.jpg" alternateImage="/alps.jpg" />)
+  const { container } = render(<InkCord sketch image="/ink-cord-alps.jpg" sample />)
+  fireEvent.click(screen.getByRole('button', { name: 'Edit photo' }))
   const input = screen.getByRole('slider')
   const surface = screen.getByLabelText('Drawing surface')
   input.setPointerCapture = surface.setPointerCapture = vi.fn()
@@ -95,20 +97,17 @@ it('accepts a tap followed by a scaled drag, then releases capture', () => {
   fireEvent.pointerDown(input, { clientX: 128 })
   fireEvent.pointerUp(input, { clientX: 128 })
   expect(input.value).toBe('6')
-  fireEvent.pointerDown(input, { clientX: 110 })
+  fireEvent.pointerDown(input, { clientX: 109 })
   expect(input.value).toBe('1')
   fireEvent.pointerMove(input, { clientX: 238 })
   expect(input.value).toBe('18')
   fireEvent.pointerUp(input, { clientX: 238 })
-  fireEvent.pointerMove(input, { clientX: 110 })
+  fireEvent.pointerMove(input, { clientX: 109 })
   expect(input.value).toBe('18')
 })
 it('undoes and redoes an example mark, and clears without removing the photo', () => {
   const { tap, container } = setup()
-  const count = () =>
-    container.querySelectorAll(
-      'path[stroke-width="2.5"], path[stroke-width="2.4"], path[stroke-width="3"][stroke="#ff5936"]'
-    ).length
+  const count = () => container.querySelectorAll('path[stroke="#fffdf2"],path[stroke-width="4.6"]').length
   expect(count()).toBe(3)
   tap('Undo')
   expect(count()).toBe(2)
@@ -120,7 +119,7 @@ it('undoes and redoes an example mark, and clears without removing the photo', (
   expect(count()).toBe(0)
   expect(container.querySelector('image')).toBeTruthy()
 })
-it.each(['Pen', 'Circle', 'Box', 'Arrow', 'Eraser'])('draws with %s and reverses it', (tool) => {
+it.each(['Pen', 'Circle', 'Arrow', 'Eraser'])('draws with %s and reverses it', (tool) => {
   const { tap, container, draw } = setup()
 
   tap(tool)
@@ -129,26 +128,49 @@ it.each(['Pen', 'Circle', 'Box', 'Arrow', 'Eraser'])('draws with %s and reverses
   const stroke = container.querySelector(selector)
   expect(stroke).toBeTruthy()
   if (tool === 'Circle') expect(stroke.getAttribute('d')).toContain('A')
-  if (tool === 'Box') expect(stroke.getAttribute('d')).toContain('H')
+
   if (tool === 'Arrow') expect(stroke.getAttribute('d')).toContain('l')
   tap('Undo')
   expect(container.querySelector(selector)).toBeNull()
 })
 
-it('keeps independent edits and undo histories on each print', () => {
-  const { tap, draw, container } = setup()
-  const stroke = () => container.querySelector('path[stroke="#ff5936"][stroke-width="6"]')
+it('shows a single photo and the pencil before revealing the controls', () => {
+  const { container } = render(<InkCord sketch sample image="/ink-cord-alps.jpg" />)
+  expect(container.querySelectorAll('image').length).toBe(1)
+  expect(screen.getAllByRole('button').length).toBe(1)
+  expect(screen.getByRole('slider').disabled).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Edit photo' }))
+  for (const name of ['Done', 'Pen', 'Circle', 'Arrow', 'Eraser', 'Clear', 'Undo', 'Redo', 'Coral'])
+    expect(screen.getByRole('button', { name })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Box' })).toBeNull()
+  expect(screen.getByRole('slider').disabled).toBe(false)
+})
+it('retains edits and selection through Done and Escape', () => {
+  const { tap, container, draw } = setup()
+  tap('Circle')
   draw()
-  expect(stroke()).toBeTruthy()
-  tap('Next postcard')
-  expect(stroke()).toBeNull()
-  tap('Clear')
-  tap('Next postcard')
-  expect(stroke()).toBeTruthy()
-  tap('Undo')
-  expect(stroke()).toBeNull()
-  tap('Next postcard')
-  expect(container.querySelector('path[stroke="#fffdf2"]')).toBeNull()
-  tap('Undo')
-  expect(container.querySelector('path[stroke="#fffdf2"]')).toBeTruthy()
+  tap('Done')
+  expect(screen.queryByRole('button', { name: 'Circle' })).toBeNull()
+  tap('Edit photo')
+  const button = screen.getByRole('button', { name: 'Circle' })
+  expect(button.getAttribute('aria-pressed')).toBe('true')
+  expect(container.querySelector('path[stroke-width="6"]')).toBeTruthy()
+  fireEvent.keyDown(button, { key: 'Escape' })
+  expect(screen.getByRole('button', { name: 'Edit photo' })).toBeTruthy()
+})
+it('reverses while opening and settles inside the viewBox', () => {
+  vi.useFakeTimers()
+  const { container, tap } = setup()
+  const photo = container.querySelector('.ic-photo')
+  act(() => vi.advanceTimersByTime(64))
+  const mid = photo.getAttribute('transform')
+  tap('Done')
+  expect(photo.getAttribute('transform')).toBe(mid)
+  act(() => vi.advanceTimersByTime(1200))
+  expect(container.querySelector('.ic-rail').getAttribute('opacity')).toBe('0')
+  tap('Edit photo')
+  act(() => vi.advanceTimersByTime(1200))
+  expect(container.querySelector('.ic-rail').getAttribute('opacity')).toBe('1')
+  expect(photo.getAttribute('transform')).toContain('translate(12 12)')
+  expect(vi.getTimerCount()).toBe(0)
 })

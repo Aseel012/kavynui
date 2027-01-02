@@ -373,7 +373,7 @@
       "name": "Ink Cord",
       "export": "InkCord",
       "family": "forms",
-      "description": "Draw on two travel postcards with a tray of markers, a spring-loaded width ruler and separate undo histories",
+      "description": "Tap the pencil to annotate a photo with markers, circles, arrows and a spring-loaded width ruler",
       "useCase": "Photo annotation",
       "tags": [
         "new",
