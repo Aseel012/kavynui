@@ -16,7 +16,7 @@
       "id": "forms",
       "name": "Forms & inputs",
       "blurb": "Capture emails, photos and files",
-      "count": 4
+      "count": 5
     },
     {
       "id": "nav",
@@ -367,6 +367,26 @@
         "motion",
         "react"
       ]
+    },
+    {
+      "slug": "ink-cord",
+      "name": "Ink Cord",
+      "export": "InkCord",
+      "family": "forms",
+      "description": "Draw on two travel postcards with a tray of markers, a spring-loaded width ruler and separate undo histories",
+      "useCase": "Photo annotation",
+      "tags": [
+        "new",
+        "featured",
+        "slider",
+        "drawing",
+        "pen"
+      ],
+      "added": "2027-01-02",
+      "dependencies": [
+        "react"
+      ],
+      "deps": []
     },
     {
       "slug": "waitlist-form",

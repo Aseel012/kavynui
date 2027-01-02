@@ -1,0 +1,19 @@
+# from the repo root:  cd ~/LinuxData/kavynui-site-final/kavynui
+# 1) try the patch first (it adds exactly these files and two small edits)
+
+git apply --check /path/to/postcards.patch
+git apply /path/to/postcards.patch
+git status --short
+
+npm run build
+npm test -- tests/unit/ink-cord.test.jsx
+npm run dev        # open /components/ink-cord
+
+# If `git apply --check` fails (repo moved on), copy the files instead:
+#   ink-cord.tsx.txt        -> src/kavyn/ink-cord.tsx
+#   ink-cord.test.jsx.txt   -> tests/unit/ink-cord.test.jsx
+#   ink-cord.json.txt       -> public/r/ink-cord.json
+#   ink-cord-balloons.jpg   -> public/
+#   ink-cord-alps.jpg       -> public/
+#   Preview.jsx.txt         -> src/site/Preview.jsx   (full file, has the ink-cord line)
+#   catalog.json.txt        -> src/data/catalog.json  (full file, has the ink-cord entry)

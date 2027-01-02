@@ -93,6 +93,7 @@ export const GROW = new Set(['dropzone'])
 const WAITLIST_PEOPLE = ['AK', 'MS', 'RJ', 'PN', 'DV', 'SL', 'TK', 'IB', 'AR', 'NK', 'SP', 'RM']
   .map((initials, i) => ({ id: `p${i + 1}`, src: `/avatars/p${i + 1}.jpg`, initials, hue: '#3a3a3d' }))
 const DEMO_PROPS = {
+  'ink-cord': { sketch: true, image: '/ink-cord-balloons.jpg', alternateImage: '/ink-cord-alps.jpg' },
   'waitlist-form': { autoJoin: true, autoJoinInterval: 4800, people: WAITLIST_PEOPLE },
   dropzone: { autoDemo: true },
   // Replace public/avatars/pfp.jpg to change the profile photo shown in every Avatar Upload demo.

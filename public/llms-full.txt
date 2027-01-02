@@ -1,6 +1,6 @@
 # kavynUI - full component index
 
-> 112 components in 12 families. Copy any file into a React + Tailwind project and ship it. Source and docs: https://kavynui.com
+> 114 components in 12 families. Copy any file into a React + Tailwind project and ship it. Source and docs: https://kavynui.com
 
 ## Sections
 
@@ -27,6 +27,7 @@
 
 ## Forms & inputs
 
+- [Ink Cord](https://kavynui.com/components/ink-cord): Draw on two travel postcards with a tray of markers, a spring-loaded width ruler and separate undo histories. Use case: Photo annotation. Install: `npx shadcn@latest add https://kavynui.com/r/ink-cord.json`
 - [Waitlist Form](https://kavynui.com/components/waitlist-form): Email capture with avatar stack social proof, live join count and success state. Use case: Landing page waitlists. Install: `npx shadcn@latest add https://kavynui.com/r/waitlist-form.json`
 - [Avatar Upload](https://kavynui.com/components/avatar-upload): Pick or drop a photo, see it cropped round, watch the ring fill, then replace or remove it. Use case: Profile photo in settings. Install: `npx shadcn@latest add https://kavynui.com/r/avatar-upload.json`
 - [Dropzone](https://kavynui.com/components/dropzone): File upload dropzone with per-file progress, retry and aggregate status. Use case: File upload flows. Install: `npx shadcn@latest add https://kavynui.com/r/dropzone.json`
@@ -97,6 +98,7 @@
 - [Uptime Bars](https://kavynui.com/components/uptime-bars): 90-day status bars that rise in, with a per-day tooltip. Use case: Service health. Install: `npx shadcn@latest add https://kavynui.com/r/uptime-bars.json`
 - [Latency Stream](https://kavynui.com/components/latency-stream): Live latency line streaming from the right with an average. Use case: Performance widget. Install: `npx shadcn@latest add https://kavynui.com/r/latency-stream.json`
 - [Threat Feed](https://kavynui.com/components/threat-feed): Security events slide into a live list; hover pauses it. Use case: Firewall activity. Install: `npx shadcn@latest add https://kavynui.com/r/threat-feed.json`
+- [Choropleth Explorer](https://kavynui.com/components/choropleth-explorer): Compare wind, solar and hydro shares across Europe with a zoomable map and searchable country rankings. Use case: European energy atlas. Install: `npx shadcn@latest add https://kavynui.com/r/choropleth-explorer.json`
 - [Region Bars](https://kavynui.com/components/region-bars): Top countries by traffic, re-ranking as shares shift. Use case: Traffic breakdown. Install: `npx shadcn@latest add https://kavynui.com/r/region-bars.json`
 - [Request Heatmap](https://kavynui.com/components/request-heatmap): Hour by weekday grid that fills on a diagonal wave. Use case: Usage patterns. Install: `npx shadcn@latest add https://kavynui.com/r/request-heatmap.json`
 - [Cache Ring](https://kavynui.com/components/cache-ring): Donut ring and number spring to each new ratio. Use case: Cache hit ratio. Install: `npx shadcn@latest add https://kavynui.com/r/cache-ring.json`

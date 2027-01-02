@@ -1,0 +1,1974 @@
+{
+  "families": [
+    {
+      "id": "blocks",
+      "name": "Sections",
+      "blurb": "Whole page sections, in the order a page reads",
+      "count": 11
+    },
+    {
+      "id": "buttons",
+      "name": "Buttons",
+      "blurb": "Calls to action that answer the cursor",
+      "count": 6
+    },
+    {
+      "id": "forms",
+      "name": "Forms & inputs",
+      "blurb": "Capture emails, photos and files",
+      "count": 5
+    },
+    {
+      "id": "nav",
+      "name": "Navigation",
+      "blurb": "Headers, menus, tabs and steps",
+      "count": 12
+    },
+    {
+      "id": "type",
+      "name": "Text",
+      "blurb": "Headlines with timing and texture",
+      "count": 8
+    },
+    {
+      "id": "cards",
+      "name": "Cards & layout",
+      "blurb": "Feature grids, bento tiles and surfaces",
+      "count": 10
+    },
+    {
+      "id": "proof",
+      "name": "Social proof",
+      "blurb": "Reviews, logos and community",
+      "count": 3
+    },
+    {
+      "id": "interactive",
+      "name": "Interactive",
+      "blurb": "Things people tap, drag and open",
+      "count": 10
+    },
+    {
+      "id": "data",
+      "name": "Maps & data",
+      "blurb": "Dashboards, maps and live metrics",
+      "count": 11
+    },
+    {
+      "id": "loaders",
+      "name": "Loaders",
+      "blurb": "Waiting that feels designed",
+      "count": 4
+    },
+    {
+      "id": "scroll",
+      "name": "Scroll & cursor",
+      "blurb": "Stories that move as people read",
+      "count": 8
+    },
+    {
+      "id": "bg",
+      "name": "Backgrounds",
+      "blurb": "Theme-aware shaders and canvases behind content",
+      "count": 26
+    }
+  ],
+  "components": [
+    {
+      "slug": "product-hero",
+      "name": "Product Hero",
+      "export": "ProductHero",
+      "family": "blocks",
+      "description": "Headline and actions beside an app window running a deploy",
+      "useCase": "SaaS landing page",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "kit": {
+        "role": "Hero",
+        "on": true
+      }
+    },
+    {
+      "slug": "feature-bento",
+      "name": "Feature Bento",
+      "export": "FeatureBento",
+      "family": "blocks",
+      "description": "Four feature tiles, each with its own small live demo",
+      "useCase": "Features section",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "kit": {
+        "role": "Features",
+        "on": true
+      }
+    },
+    {
+      "slug": "proof-wall",
+      "name": "Proof Wall",
+      "export": "ProofWall",
+      "family": "blocks",
+      "description": "Logo marquee with a rotating customer quote",
+      "useCase": "Social proof",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "kit": {
+        "role": "Social proof",
+        "on": false
+      }
+    },
+    {
+      "slug": "pricing-lift",
+      "name": "Pricing Lift",
+      "export": "PricingLift",
+      "family": "blocks",
+      "description": "Neutral plan cards in Figtree; the hovered card lifts and an ordered-dither wash drifts across it",
+      "useCase": "SaaS pricing",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-12-12",
+      "kit": {
+        "role": "Pricing",
+        "on": true
+      },
+      "deps": [
+        "dither-wash.tsx"
+      ]
+    },
+    {
+      "slug": "faq-accordion",
+      "name": "FAQ Accordion",
+      "export": "FaqAccordion",
+      "family": "blocks",
+      "description": "Grouped questions where the open one gets dashed rules that fade at both ends",
+      "useCase": "Pricing page FAQ",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "kit": {
+        "role": "FAQ",
+        "on": true
+      }
+    },
+    {
+      "slug": "globe-cta",
+      "name": "Globe CTA",
+      "export": "GlobeCta",
+      "family": "blocks",
+      "description": "Closing call to action next to a live dotted globe",
+      "useCase": "Bottom-of-page CTA",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "edge-globe.jsx",
+        "world-dots.js"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "kit": {
+        "role": "Call to action",
+        "on": false
+      }
+    },
+    {
+      "slug": "wordmark-footer",
+      "name": "Wordmark Footer",
+      "export": "WordmarkFooter",
+      "family": "blocks",
+      "description": "Link columns over a giant wordmark that rises in",
+      "useCase": "Site footer",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "kit": {
+        "role": "Footer",
+        "on": true
+      }
+    },
+    {
+      "slug": "changelog-feed",
+      "name": "Changelog Feed",
+      "export": "ChangelogFeed",
+      "family": "blocks",
+      "description": "Release timeline whose entries expand in place",
+      "useCase": "Changelog page",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "sign-in-card",
+      "name": "Sign-in Card",
+      "export": "SignInCard",
+      "family": "blocks",
+      "description": "Magic-link sign-in with validation, shake and sent state",
+      "useCase": "Auth screen",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "status-board",
+      "name": "Status Board",
+      "export": "StatusBoard",
+      "family": "blocks",
+      "description": "Overall system state plus 90-day history per service",
+      "useCase": "Public status page",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "edge-dashboard",
+      "name": "Edge Dashboard",
+      "export": "EdgeDashboard",
+      "family": "blocks",
+      "description": "Live analytics dashboard with stat tiles, request map and top countries",
+      "useCase": "Admin overview",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "traffic-map.jsx",
+        "world-dots.js"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "liquid-button",
+      "name": "Liquid Button",
+      "export": "LiquidButton",
+      "family": "buttons",
+      "description": "Gooey blobs merge and split on hover",
+      "useCase": "Primary CTA",
+      "tags": [
+        "original",
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "magnet-pill",
+      "name": "Magnet Pill",
+      "export": "MagnetPill",
+      "family": "buttons",
+      "description": "Label drifts toward the cursor, pill stretches back",
+      "useCase": "Newsletter signup",
+      "tags": [
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "ink-bleed-button",
+      "name": "Ink Bleed Button",
+      "export": "InkBleedButton",
+      "family": "buttons",
+      "description": "Fill floods in from the exact entry point",
+      "useCase": "Pricing CTA",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "ember-button",
+      "name": "Ember Button",
+      "export": "EmberButton",
+      "family": "buttons",
+      "description": "Edge heat-shimmer builds as the cursor gets closer",
+      "useCase": "Checkout \"Pay now\"",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "orbit-button",
+      "name": "Orbit Button",
+      "export": "OrbitButton",
+      "family": "buttons",
+      "description": "A spark orbits the border while work runs",
+      "useCase": "AI \"Generate\"",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "hold-to-confirm",
+      "name": "Hold to Confirm",
+      "export": "HoldToConfirm",
+      "family": "buttons",
+      "description": "Ring fills while held, then snaps to a check",
+      "useCase": "Delete account",
+      "tags": [
+        "original",
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "ink-cord",
+      "name": "Ink Cord",
+      "export": "InkCord",
+      "family": "forms",
+      "description": "Draw on two travel postcards with a tray of markers, a spring-loaded width ruler and separate undo histories",
+      "useCase": "Photo annotation",
+      "tags": [
+        "new",
+        "featured",
+        "slider",
+        "drawing",
+        "pen"
+      ],
+      "added": "2027-01-02",
+      "dependencies": [
+        "react"
+      ],
+      "deps": []
+    },
+    {
+      "slug": "waitlist-form",
+      "name": "Waitlist Form",
+      "export": "WaitlistForm",
+      "family": "forms",
+      "description": "Email capture with avatar stack social proof, live join count and success state",
+      "useCase": "Landing page waitlists",
+      "tags": [
+        "original",
+        "featured"
+      ],
+      "deps": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "avatar-upload",
+      "name": "Avatar Upload",
+      "export": "AvatarUpload",
+      "family": "forms",
+      "useCase": "Profile photo in settings",
+      "description": "Pick or drop a photo, see it cropped round, watch the ring fill, then replace or remove it",
+      "tags": [
+        "new",
+        "original",
+        "featured"
+      ],
+      "added": "2026-11-11"
+    },
+    {
+      "slug": "dropzone",
+      "name": "Dropzone",
+      "export": "Dropzone",
+      "family": "forms",
+      "description": "File upload dropzone with per-file progress, retry and aggregate status",
+      "useCase": "File upload flows",
+      "tags": [
+        "original"
+      ],
+      "deps": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "quick-menu",
+      "name": "Quick Menu",
+      "export": "QuickMenu",
+      "family": "forms",
+      "description": "Inline pill that pops a quick option menu above it",
+      "useCase": "Visibility and quick settings",
+      "tags": [
+        "original",
+        "featured"
+      ],
+      "deps": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "pocket-nav",
+      "name": "Pocket Nav",
+      "export": "PocketNav",
+      "family": "nav",
+      "description": "Nav folds into a floating pill on scroll",
+      "useCase": "Long landing pages",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "tab-lens",
+      "name": "Tab Lens",
+      "export": "TabLens",
+      "family": "nav",
+      "description": "A lens slides between items and magnifies",
+      "useCase": "Marketing nav",
+      "tags": [
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "dock-magnify",
+      "name": "Dock Magnify",
+      "export": "DockMagnify",
+      "family": "nav",
+      "description": "Icons grow with cursor distance on a spring",
+      "useCase": "App launcher",
+      "tags": [
+        "original",
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "command-rail",
+      "name": "Command Rail",
+      "export": "CommandRail",
+      "family": "nav",
+      "description": "Side rail with key hints, expands on hover",
+      "useCase": "Dashboards",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "crumb-fold",
+      "name": "Crumb Fold",
+      "export": "CrumbFold",
+      "family": "nav",
+      "description": "Deep breadcrumbs fold into dots",
+      "useCase": "File manager",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "stack-menu",
+      "name": "Stack Menu",
+      "export": "StackMenu",
+      "family": "nav",
+      "description": "Menu items fan down like cards",
+      "useCase": "Mobile menu",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "section-beads",
+      "name": "Section Beads",
+      "export": "SectionBeads",
+      "family": "nav",
+      "description": "Beads fill as you read each section",
+      "useCase": "Docs pages",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "snap-sheet",
+      "name": "Snap Sheet",
+      "export": "SnapSheet",
+      "family": "nav",
+      "description": "Bottom sheet with snap points",
+      "useCase": "Mobile checkout",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "flow-chips",
+      "name": "Flow Chips",
+      "export": "FlowChips",
+      "family": "nav",
+      "description": "Filter chips reorder with FLIP motion",
+      "useCase": "Store filters",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "stepper-morph",
+      "name": "Stepper Morph",
+      "export": "StepperMorph",
+      "family": "nav",
+      "description": "Step line morphs into a check",
+      "useCase": "Onboarding",
+      "tags": [
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "workspace-shuffle",
+      "name": "Workspace Shuffle",
+      "export": "WorkspaceShuffle",
+      "family": "nav",
+      "description": "Workspaces slide in as a card stack",
+      "useCase": "SaaS switcher",
+      "tags": [
+        "new"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "gooey-search",
+      "name": "Gooey Search",
+      "export": "GooeySearch",
+      "family": "nav",
+      "description": "Round button that stretches into a search field and pours out results",
+      "useCase": "Header search that opens from a button",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-12-07",
+      "layout": "fill"
+    },
+    {
+      "slug": "flip-words",
+      "name": "Flip Words",
+      "export": "FlipWords",
+      "family": "type",
+      "description": "The last word rolls to the next, letter by letter",
+      "useCase": "Hero tagline",
+      "tags": [
+        "original",
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "text-scramble",
+      "name": "Text Scramble",
+      "export": "TextScramble",
+      "family": "type",
+      "description": "Letters decode from noise, left to right, again on hover",
+      "useCase": "Dev-tool headline",
+      "tags": [
+        "original",
+        "featured"
+      ],
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "slug": "caret-rewrite",
+      "name": "Caret Rewrite",
+      "export": "CaretRewrite",
+      "family": "type",
+      "description": "Types, backspaces and retypes with a live caret",
+      "useCase": "AI taglines",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "shimmer-text",
+      "name": "Shimmer Text",
+      "export": "ShimmerText",
+      "family": "type",
+      "description": "A light band sweeps across muted text",
+      "useCase": "\"Thinking\" label",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "slug": "highlighter-sweep",
+      "name": "Highlighter Sweep",
+      "export": "HighlighterSweep",
+      "family": "type",
+      "description": "A marker stroke draws under the key phrase",
+      "useCase": "Blog emphasis",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "dial-counter",
+      "name": "Dial Counter",
+      "export": "DialCounter",
+      "family": "type",
+      "description": "Drag an arc dial and the number rolls with it",
+      "useCase": "Volume, budget or rating control",
+      "tags": [
+        "new",
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "added": "2026-11-29"
+    },
+    {
+      "slug": "weight-wave",
+      "name": "Weight Wave",
+      "export": "WeightWave",
+      "family": "type",
+      "description": "Variable-font weight ripples under the cursor",
+      "useCase": "Brand headline",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "tags": [
+        "original"
+      ],
+      "slug": "dust-letters",
+      "name": "Dust Letters",
+      "export": "DustLetters",
+      "family": "type",
+      "layout": "fill",
+      "description": "A headline of dust that scatters and drifts home",
+      "useCase": "Brand hero",
+      "deps": [
+        "canvas-loop.js"
+      ],
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "slug": "spotlight-card",
+      "name": "Spotlight Card",
+      "export": "SpotlightCard",
+      "family": "cards",
+      "description": "Cursor light that also lights the border under it",
+      "useCase": "Feature card",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "beam-border",
+      "name": "Beam Border",
+      "export": "BeamBorder",
+      "family": "cards",
+      "description": "A single beam travels around the card edge",
+      "useCase": "Recommended plan",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "slug": "ledger-bento",
+      "name": "Ledger Bento",
+      "export": "LedgerBento",
+      "family": "cards",
+      "description": "Finance cells update in place",
+      "useCase": "Fintech features",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "stat-wall",
+      "name": "Stat Wall",
+      "export": "StatWall",
+      "family": "cards",
+      "description": "Tiles count up in a checkerboard stagger",
+      "useCase": "Impact report",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "focus-grid",
+      "name": "Focus Grid",
+      "export": "FocusGrid",
+      "family": "cards",
+      "description": "Hovered cell sharpens, the rest blur back",
+      "useCase": "Feature overview",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "timeline-rail",
+      "name": "Timeline Rail",
+      "export": "TimelineRail",
+      "family": "cards",
+      "description": "Events snap along a scroll rail",
+      "useCase": "Changelog",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "device-unveil",
+      "name": "Device Unveil",
+      "export": "DeviceUnveil",
+      "family": "cards",
+      "description": "Device frame reveals the UI on scroll",
+      "useCase": "App launch",
+      "tags": [
+        "new"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "tilt-pass",
+      "name": "Tilt Pass",
+      "export": "TiltPass",
+      "family": "cards",
+      "description": "Card tilts in 3D with glare that tracks light",
+      "useCase": "Membership card",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "tags": [
+        "new",
+        "original"
+      ],
+      "slug": "layer-explode",
+      "name": "Layer Explode",
+      "export": "LayerExplode",
+      "family": "cards",
+      "description": "A card that splits into its design layers in 3D",
+      "useCase": "Design system page",
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "review-rail",
+      "name": "Review Rail",
+      "export": "ReviewRail",
+      "family": "proof",
+      "description": "Two opposing rows that pause on hover",
+      "useCase": "Social proof",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "logo-constellation",
+      "name": "Logo Constellation",
+      "export": "LogoConstellation",
+      "family": "proof",
+      "description": "Logos linked by lines that pulse",
+      "useCase": "Integrations",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "avatar-orbit",
+      "name": "Avatar Orbit",
+      "export": "AvatarOrbit",
+      "family": "proof",
+      "description": "Avatars orbit a central mark",
+      "useCase": "Community page",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "expand-cards",
+      "name": "Expand Cards",
+      "export": "ExpandCards",
+      "family": "interactive",
+      "description": "Panels share a row; the active one expands",
+      "useCase": "Product pillars",
+      "tags": [
+        "original",
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "morph-dialog",
+      "name": "Morph Dialog",
+      "export": "MorphDialog",
+      "family": "interactive",
+      "description": "A card morphs into a dialog with a shared layout",
+      "useCase": "Item details",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "notif-stack",
+      "name": "Notification Stack",
+      "export": "NotifStack",
+      "family": "interactive",
+      "description": "Notifications pile up; tap to fan them out",
+      "useCase": "Activity inbox",
+      "tags": [
+        "original",
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "share-sheet",
+      "name": "Share Sheet",
+      "export": "ShareSheet",
+      "family": "interactive",
+      "description": "Animated share sheet with social destinations, copy confirmation, real QR download, message and compact variants",
+      "useCase": "Article sharing and product links",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "share-sheet-qr.js"
+      ],
+      "dependencies": [
+        "motion",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "slug": "terminal-replay",
+      "name": "Terminal Replay",
+      "export": "TerminalReplay",
+      "family": "interactive",
+      "description": "Recorded terminal session with real timing",
+      "useCase": "CLI docs",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "before-after-blade",
+      "name": "Before / After Blade",
+      "export": "BeforeAfterBlade",
+      "family": "interactive",
+      "description": "Before/after slider: the edge bends as you drag, the photo it moves into smears with a colour split, dots spray off",
+      "useCase": "Photo editor, day and night, product shots",
+      "tags": [
+        "featured",
+        "new"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "added": "2026-12-04"
+    },
+    {
+      "slug": "isometric-stack",
+      "name": "Isometric Stack",
+      "export": "IsometricStack",
+      "family": "interactive",
+      "description": "App layers separate isometrically on scroll",
+      "useCase": "Infra \"how it works\"",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "tags": [
+        "original"
+      ],
+      "slug": "topic-bubbles",
+      "name": "Topic Bubbles",
+      "export": "TopicBubbles",
+      "family": "interactive",
+      "layout": "fill",
+      "description": "Topics drop in with weight; tap to pick, drag to throw",
+      "useCase": "Onboarding interests",
+      "deps": [
+        "canvas-loop.js"
+      ],
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "slug": "traffic-map",
+      "name": "Traffic Map",
+      "export": "TrafficMap",
+      "family": "data",
+      "description": "Dotted world map with live request arcs between edge cities",
+      "useCase": "Network overview",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "world-dots.js"
+      ],
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "slug": "edge-globe",
+      "name": "Edge Globe",
+      "export": "EdgeGlobe",
+      "family": "data",
+      "description": "Rotating globe of real land dots with arcs. Drag to spin",
+      "useCase": "Global presence",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "world-dots.js"
+      ],
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "slug": "uptime-bars",
+      "name": "Uptime Bars",
+      "export": "UptimeBars",
+      "family": "data",
+      "description": "90-day status bars that rise in, with a per-day tooltip",
+      "useCase": "Service health",
+      "tags": [
+        "original",
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "latency-stream",
+      "name": "Latency Stream",
+      "export": "LatencyStream",
+      "family": "data",
+      "description": "Live latency line streaming from the right with an average",
+      "useCase": "Performance widget",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "slug": "threat-feed",
+      "name": "Threat Feed",
+      "export": "ThreatFeed",
+      "family": "data",
+      "description": "Security events slide into a live list; hover pauses it",
+      "useCase": "Firewall activity",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "choropleth-explorer",
+      "name": "Choropleth Explorer",
+      "export": "ChoroplethExplorer",
+      "family": "data",
+      "description": "Compare wind, solar and hydro shares across Europe with a zoomable map and searchable country rankings",
+      "useCase": "European energy atlas",
+      "tags": [
+        "new",
+        "featured",
+        "map",
+        "geography",
+        "analytics"
+      ],
+      "added": "2026-12-28",
+      "layout": "inline",
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "deps": [
+        "choropleth-europe.js"
+      ]
+    },
+    {
+      "slug": "region-bars",
+      "name": "Region Bars",
+      "export": "RegionBars",
+      "family": "data",
+      "description": "Top countries by traffic, re-ranking as shares shift",
+      "useCase": "Traffic breakdown",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "request-heatmap",
+      "name": "Request Heatmap",
+      "export": "RequestHeatmap",
+      "family": "data",
+      "description": "Hour by weekday grid that fills on a diagonal wave",
+      "useCase": "Usage patterns",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "cache-ring",
+      "name": "Cache Ring",
+      "export": "CacheRing",
+      "family": "data",
+      "description": "Donut ring and number spring to each new ratio",
+      "useCase": "Cache hit ratio",
+      "tags": [
+        "new",
+        "original",
+        "featured"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "commit-grove",
+      "name": "Commit Grove",
+      "export": "CommitGrove",
+      "family": "data",
+      "description": "Daily contribution calendar with a green intensity scale, keyboard day navigation and expanding workspace highlights",
+      "useCase": "Developer profiles and team activity",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "layout": "inline",
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "interactive-area-chart",
+      "name": "Interactive Area Chart",
+      "export": "InteractiveAreaChart",
+      "family": "data",
+      "description": "Area chart with range tabs, morphing line and a scrub tooltip",
+      "useCase": "Analytics dashboard",
+      "tags": [
+        "new",
+        "chart",
+        "area chart",
+        "graph",
+        "analytics",
+        "dashboard",
+        "data",
+        "metrics"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-11-29"
+    },
+    {
+      "slug": "breath-dots",
+      "name": "Breath Dots",
+      "export": "BreathDots",
+      "family": "loaders",
+      "description": "Three dots inhale and exhale in sequence",
+      "useCase": "AI thinking",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "ring-weave",
+      "name": "Ring Weave",
+      "export": "RingWeave",
+      "family": "loaders",
+      "description": "Two rings interlock and swap",
+      "useCase": "Syncing",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "stitch-progress",
+      "name": "Stitch Progress",
+      "export": "StitchProgress",
+      "family": "loaders",
+      "description": "A thread stitches across the bar",
+      "useCase": "File upload",
+      "tags": [
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "signal-bars",
+      "name": "Signal Bars",
+      "export": "SignalBars",
+      "family": "loaders",
+      "description": "Bars climb like signal strength",
+      "useCase": "Connecting",
+      "tags": [
+        "new"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "tags": [
+        "new",
+        "original"
+      ],
+      "slug": "zoom-portal",
+      "name": "Zoom Portal",
+      "export": "ZoomPortal",
+      "family": "scroll",
+      "layout": "fill",
+      "description": "The headline steps back and the product grows to fill the view",
+      "useCase": "Product reveal",
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "tags": [
+        "original"
+      ],
+      "slug": "pinned-chapters",
+      "name": "Pinned Chapters",
+      "export": "PinnedChapters",
+      "family": "scroll",
+      "layout": "fill",
+      "description": "The story scrolls while the picture stays pinned and changes",
+      "useCase": "Product tour",
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "tags": [
+        "original"
+      ],
+      "slug": "word-light",
+      "name": "Word Light",
+      "export": "WordLight",
+      "family": "scroll",
+      "layout": "fill",
+      "description": "A paragraph that lights up word by word as you read",
+      "useCase": "About page",
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "tags": [
+        "original"
+      ],
+      "slug": "sideways-gallery",
+      "name": "Sideways Gallery",
+      "export": "SidewaysGallery",
+      "family": "scroll",
+      "layout": "fill",
+      "description": "Scroll down, the rail of case studies moves left",
+      "useCase": "Portfolio",
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "tags": [
+        "original"
+      ],
+      "slug": "reading-meter",
+      "name": "Reading Meter",
+      "export": "ReadingMeter",
+      "family": "scroll",
+      "layout": "fill",
+      "description": "Top progress bar and a ring with minutes left",
+      "useCase": "Blog post",
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "tags": [
+        "original"
+      ],
+      "slug": "snap-cursor",
+      "name": "Snap Cursor",
+      "export": "SnapCursor",
+      "family": "scroll",
+      "layout": "fill",
+      "description": "A custom cursor that wraps whatever link you hover",
+      "useCase": "Agency header",
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "tags": [
+        "new",
+        "original"
+      ],
+      "slug": "lean-grid",
+      "name": "Lean Grid",
+      "export": "LeanGrid",
+      "family": "scroll",
+      "layout": "fill",
+      "description": "Tiles that lean toward the pointer in 3D",
+      "useCase": "Integrations wall",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "slug": "image-trail",
+      "name": "Image Trail",
+      "export": "ImageTrail",
+      "family": "scroll",
+      "description": "Cursor trail of cards that pop in, tilt and fade",
+      "useCase": "Portfolio hero that follows the cursor",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-12-07",
+      "layout": "fill"
+    },
+    {
+      "slug": "shader-silk",
+      "name": "Silk",
+      "export": "ShaderSilk",
+      "family": "bg",
+      "description": "Satin folds that drift and catch the light",
+      "useCase": "Luxury landing",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-11-12"
+    },
+    {
+      "slug": "shader-chrome",
+      "name": "Liquid Chrome",
+      "export": "ShaderChrome",
+      "family": "bg",
+      "description": "Slow liquid-metal reflections that part around the pointer",
+      "useCase": "AI product hero",
+      "tags": [
+        "new",
+        "original",
+        "featured"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-11-12"
+    },
+    {
+      "slug": "shader-horizon",
+      "name": "Horizon",
+      "export": "ShaderHorizon",
+      "family": "bg",
+      "description": "The lit edge of a planet rising under your headline",
+      "useCase": "Waitlist page",
+      "tags": [
+        "new",
+        "original",
+        "featured"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-11-12"
+    },
+    {
+      "slug": "shader-rays",
+      "name": "Light Rays",
+      "export": "ShaderRays",
+      "family": "bg",
+      "description": "Shafts of light falling from above, with dust in the beams",
+      "useCase": "Pricing page header",
+      "tags": [
+        "new",
+        "original",
+        "featured"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-11-12"
+    },
+    {
+      "slug": "shader-veil",
+      "name": "Polar Veil",
+      "export": "ShaderVeil",
+      "family": "bg",
+      "description": "Aurora curtains with fine rays over a starfield",
+      "useCase": "Sign-up screen",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx"
+    },
+    {
+      "slug": "shader-ink",
+      "name": "Ink Current",
+      "export": "ShaderInk",
+      "family": "bg",
+      "description": "Ink folding through water, bending away from the pointer",
+      "useCase": "Launch page",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx"
+    },
+    {
+      "slug": "shader-caustics",
+      "name": "Pool Light",
+      "export": "ShaderCaustics",
+      "family": "bg",
+      "description": "Light dancing on a pool floor, gathering under the pointer",
+      "useCase": "Travel landing",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx"
+    },
+    {
+      "slug": "shader-strands",
+      "name": "Strands",
+      "export": "ShaderStrands",
+      "family": "bg",
+      "description": "A bundle of fine lines twisting like fibre in a current",
+      "useCase": "Audio or data product",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-11-12"
+    },
+    {
+      "slug": "shader-lattice",
+      "name": "Wave Lattice",
+      "export": "ShaderLattice",
+      "family": "bg",
+      "description": "A dot grid carrying waves, rippling out from the pointer",
+      "useCase": "Dev tool hero",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx"
+    },
+    {
+      "slug": "shader-dither",
+      "name": "Dither Clouds",
+      "export": "ShaderDither",
+      "family": "bg",
+      "description": "Slow clouds drawn in one-bit pixels with an ordered dither",
+      "useCase": "Retro dev tool",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-11-12"
+    },
+    {
+      "slug": "shader-warp",
+      "name": "Warp",
+      "export": "ShaderWarp",
+      "family": "bg",
+      "description": "Stars streaking past as if the page were moving forward",
+      "useCase": "Launch countdown",
+      "tags": [
+        "new",
+        "original"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx",
+      "added": "2026-11-12"
+    },
+    {
+      "slug": "shader-grain",
+      "name": "Film Grain",
+      "export": "ShaderGrain",
+      "family": "bg",
+      "description": "A slow light leak under live film grain",
+      "useCase": "Agency hero",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx"
+    },
+    {
+      "slug": "topo-lines",
+      "name": "Topo Lines",
+      "export": "TopoLines",
+      "family": "bg",
+      "description": "Contour lines of a slowly shifting terrain",
+      "useCase": "Outdoor brand",
+      "tags": [
+        "original"
+      ],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx"
+    },
+    {
+      "slug": "halftone-tide",
+      "name": "Halftone Tide",
+      "export": "HalftoneTide",
+      "family": "bg",
+      "description": "Print-style halftone dots swelling like a tide",
+      "useCase": "Editorial hero",
+      "tags": [],
+      "deps": [
+        "shader-bg.tsx"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "lang": "tsx"
+    },
+    {
+      "slug": "grain-leak",
+      "name": "Grain Leak",
+      "export": "GrainLeak",
+      "family": "bg",
+      "description": "Film grain with a slow light leak",
+      "useCase": "Agency site",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "circuit-pulse",
+      "name": "Circuit Pulse",
+      "export": "CircuitPulse",
+      "family": "bg",
+      "description": "Traces carry pulses across a board",
+      "useCase": "AI infra",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "ink-smoke",
+      "name": "Ink Smoke",
+      "export": "InkSmoke",
+      "family": "bg",
+      "description": "Monochrome smoke drifts and folds",
+      "useCase": "Luxury brand",
+      "tags": [],
+      "dependencies": [
+        "motion",
+        "react"
+      ]
+    },
+    {
+      "slug": "company-card",
+      "name": "Company Card",
+      "export": "CompanyCard",
+      "family": "cards",
+      "description": "A business card with a settings panel for gradients and line motifs",
+      "useCase": "Team page or contact card",
+      "tags": [
+        "new"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04"
+    },
+    {
+      "slug": "glass-sphere-slider",
+      "name": "Glass Sphere Slider",
+      "export": "GlassSphereSlider",
+      "family": "interactive",
+      "description": "Drag a row of dithered shapes that stretch and flow like liquid",
+      "useCase": "Feature picker, onboarding or landing hero",
+      "tags": [
+        "new"
+      ],
+      "dependencies": [
+        "motion",
+        "react"
+      ],
+      "added": "2026-12-04"
+    },
+    {
+      "slug": "dither-field",
+      "name": "Dither Field",
+      "export": "DitherField",
+      "family": "bg",
+      "description": "The engine: 8 patterns, 6 dither styles, pixel size, tones, cursor modes.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "shader-bg.tsx"
+      ]
+    },
+    {
+      "slug": "dither-waves",
+      "name": "Dither Waves",
+      "export": "DitherWaves",
+      "family": "bg",
+      "description": "Slow dithered waves, cursor glow.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-ripples",
+      "name": "Dither Ripples",
+      "export": "DitherRipples",
+      "family": "bg",
+      "description": "Halftone ripples, rings out of the cursor.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-plasma",
+      "name": "Dither Plasma",
+      "export": "DitherPlasma",
+      "family": "bg",
+      "description": "Four-tone plasma that bends under the cursor.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-terrain",
+      "name": "Dither Terrain",
+      "export": "DitherTerrain",
+      "family": "bg",
+      "description": "Contour terrain in pixels.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-grid",
+      "name": "Dither Grid",
+      "export": "DitherGrid",
+      "family": "bg",
+      "description": "Cell grid pulse with cursor rings.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-rain",
+      "name": "Dither Rain",
+      "export": "DitherRain",
+      "family": "bg",
+      "description": "Falling pixel rain, cursor pushes it.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-vortex",
+      "name": "Dither Vortex",
+      "export": "DitherVortex",
+      "family": "bg",
+      "description": "Spinning dithered spiral.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "dither-orbs",
+      "name": "Dither Orbs",
+      "export": "DitherOrbs",
+      "family": "bg",
+      "description": "Halftone metaballs.",
+      "useCase": "Hero or section background that follows the theme",
+      "tags": [
+        "new",
+        "original",
+        "dither",
+        "webgl"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-04",
+      "lang": "tsx",
+      "deps": [
+        "dither-field.tsx"
+      ]
+    },
+    {
+      "slug": "bot-avatars",
+      "name": "Bot Avatars",
+      "export": "BotAvatars",
+      "family": "interactive",
+      "description": "Plush animated bots with living faces for AI agent states",
+      "useCase": "AI chat mascots and agent status",
+      "tags": [
+        "new"
+      ],
+      "dependencies": [
+        "react"
+      ],
+      "added": "2026-12-07"
+    }
+  ]
+}
